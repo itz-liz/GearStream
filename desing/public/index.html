@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtlasQR • Microlearning Industrial y Procesos por Código QR</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/atlas-theme.css" />
+  <style>
+    :root {
+      /* Paleta Azul Adjunta (Izquierda -> Derecha) */
+      --c-blue-1: #0EB3E8;
+      --c-blue-2: #19A3EA;
+      --c-blue-3: #2392EC;
+      --c-blue-4: #2D82EE;
+      --c-blue-5: #3872F0;
+      --c-blue-6: #4262F2;
+      --c-blue-7: #4D52F4; /* Color principal derecho */
+
+      /* Tokens oscuros inspirados en dejongm.com sobre fondo negro */
+      --bg-black: #05060A;
+      --bg-elevated: #0B0E17;
+      --bg-card: #0F1320;
+      --text-primary: #F5F7FA;
+      --text-secondary: #8A94A8;
+      --text-dim: #2E3546;
+      --border-subtle: rgba(255, 255, 255, 0.11);
+
+      --cubic-default: cubic-bezier(0.525, 0, 0, 1);
+      --smooth-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      background-color: var(--bg-black);
+    }
+    html::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--c-blue-7);
+      color: #FFFFFF;
+    }
+
+    /* =====================================================================
+       FILM GRAIN & CORTINA DE TRANSICIÓN (dejongm.com)
+       ===================================================================== */
+    .grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainStep 0.22s steps(1, end) infinite;
+    }
+
+    @keyframes grainStep {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1.5%); }
+      50% { transform: translate(1.5%, -2%); }
+      75% { transform: translate(-1%, -1.5%); }
+    }
+
+    .transition-curtain {
+      position: fixed;
+      inset: 0;
+      background: #020306;
+      z-index: 150;
+      pointer-events: none;
+      transform: scaleY(1);
+      transform-origin: top;
+      transition: transform 0.85s var(--cubic-default);
+    }
+
+    .transition-curtain.is-lifted {
+      transform: scaleY(0);
+    }
+
+    /* =====================================================================
+       CONTENEDOR Y ELEMENTOS EDITORIALES BASE
+       ===================================================================== */
+    .dj-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 56px);
+      position: relative;
+    }
+
+    .dj-section {
+      padding: clamp(72px, 9vw, 130px) 0;
+      position: relative;
+    }
+
+    .u-border {
+      border: none;
+      height: 1px;
+      background: var(--border-subtle);
+      width: 100%;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.95s var(--cubic-default);
+    }
+
+    body.is-loaded .hero_secondary .u-border,
+    .u-border.is-inview {
+      transform: scaleX(1);
+    }
+
+    .eyebrow-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      text-transform: lowercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    .eyebrow-slash {
+      color: var(--c-blue-1);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       BOTONES Y LINKS CON ANIMACIÓN TEXT-PUSH ELÁSTICA (dejongm.com)
+       ===================================================================== */
+    .dj-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.55s var(--smooth-ease);
+    }
+
+    .dj-btn:active {
+      transform: scale(0.955);
+    }
+
+    .dj-btn-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--c-blue-7);
+      z-index: 0;
+      transition: transform 0.55s var(--smooth-ease), background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dj-btn.is-ghost .dj-btn-bg {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .dj-btn-content {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dj-btn-text-grid {
+      display: grid;
+    }
+
+    .dj-btn-text-grid > span,
+    .dj-btn-text-grid::before {
+      grid-area: 1 / 1;
+      transition: transform 0.45s var(--smooth-ease);
+    }
+
+    .dj-btn-text-grid > span {
+      transform-origin: right center;
+    }
+
+    .dj-btn-text-grid::before {
+      content: attr(data-text);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .dj-diamond {
+      width: 8px;
+      height: 8px;
+      background: var(--c-blue-1);
+      transform: rotate(45deg);
+      transition: transform 0.45s var(--smooth-ease), background-color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .dj-btn:hover .dj-btn-bg {
+        transform: scale(0.965);
+        background: var(--c-blue-6);
+        box-shadow: 0 8px 28px rgba(77, 82, 244, 0.42);
+      }
+      .dj-btn.is-ghost:hover .dj-btn-bg {
+        background: rgba(77, 82, 244, 0.16);
+        border-color: var(--c-blue-7);
+      }
+      .dj-btn:hover .dj-btn-text-grid > span {
+        transform: scaleX(0);
+      }
+      .dj-btn:hover .dj-btn-text-grid::before {
+        transform: scaleX(1);
+      }
+      .dj-btn:hover .dj-diamond {
+        transform: rotate(135deg) scale(1.18);
+        background: #FFFFFF;
+      }
+    }
+
+    /* Text-push links (footer) */
+    [data-text-push-link] {
+      display: inline-grid;
+      color: var(--text-primary);
+      transition: color 0.25s ease;
+    }
+    [data-text-push-link] .link-inner {
+      display: grid;
+    }
+    [data-text-push-link] .link-text,
+    [data-text-push-link] .link-inner::before {
+      grid-area: 1 / 1;
+      transition: transform 0.45s var(--smooth-ease);
+    }
+    [data-text-push-link] .link-text {
+      transform-origin: right center;
+    }
+    [data-text-push-link] .link-inner::before {
+      content: attr(data-text);
+      transform: scaleX(0);
+      transform-origin: left center;
+      color: var(--c-blue-1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-text-push-link]:hover .link-text {
+        transform: scaleX(0);
+      }
+      [data-text-push-link]:hover .link-inner::before {
+        transform: scaleX(1);
+      }
+      [data-text-push-list]:has([data-text-push-link]:hover) [data-text-push-link]:not(:hover) {
+        color: var(--text-secondary);
+      }
+    }
+
+    /* =====================================================================
+       CABECERA FLOTANTE MINIMALISTA (SIN PANEL NI LETRAS DE MENÚ ARRIBA)
+       ===================================================================== */
+    .floating-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 70;
+      padding: 22px 0;
+      pointer-events: none;
+    }
+
+    .floating-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-mark {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .header-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       1. HERO SECTION (Estructura exacta dejongm.com sobre negro + azul)
+       ===================================================================== */
+    .cc-hero {
+      min-height: 96vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 150px;
+      padding-bottom: 34px;
+      overflow: hidden;
+    }
+
+    .hero-main-row {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-bottom: clamp(48px, 8vh, 96px);
+    }
+
+    .hero-h1 {
+      font-size: clamp(38px, 5.8vw, 82px);
+      font-weight: 500;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      max-width: 820px;
+    }
+
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+
+    .line-inner {
+      display: block;
+      transform: translateY(110%);
+      transition: transform 0.85s var(--cubic-default);
+    }
+
+    body.is-loaded .line-inner {
+      transform: translateY(0%);
+    }
+
+    .u-text-accent {
+      background: linear-gradient(90deg, var(--c-blue-1) 0%, var(--c-blue-4) 48%, var(--c-blue-7) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      max-width: 340px;
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease 0.42s, transform 0.8s var(--cubic-default) 0.42s;
+    }
+
+    body.is-loaded .hero-sub {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Fondo dinámico del Hero con barras degradadas y líneas arquitectónicas */
+    .hero_bg {
+      position: relative;
+      width: 100%;
+      height: clamp(230px, 34vh, 360px);
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 1;
+      margin-bottom: 36px;
+      background: #060913;
+      border: 1px solid rgba(77, 82, 244, 0.18);
+    }
+
+    .hero_gradient-bar-1 {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 75%;
+      height: 55%;
+      background: linear-gradient(270deg, rgba(77, 82, 244, 0.55) 0%, rgba(45, 130, 238, 0.18) 55%, transparent 100%);
+      filter: blur(8px);
+    }
+
+    .hero_gradient-bar-2 {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 70%;
+      height: 55%;
+      background: linear-gradient(90deg, rgba(14, 179, 232, 0.42) 0%, rgba(56, 114, 240, 0.18) 58%, transparent 100%);
+      filter: blur(8px);
+    }
+
+    .hero_bg-lines {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.055) 0px,
+        rgba(255, 255, 255, 0.055) 1px,
+        transparent 1px,
+        transparent 88px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #heroBeamCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .hero_bg-fade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(5, 6, 10, 0.72) 100%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .hero_secondary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: lowercase;
+    }
+
+    /* =====================================================================
+       2. STATEMENT CON SCROLL SCRUB ([data-highlight-text])
+       ===================================================================== */
+    .statement-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 36px;
+      flex-wrap: wrap;
+    }
+
+    .statement-h2 {
+      max-width: 720px;
+      font-size: clamp(24px, 3vw, 40px);
+      font-weight: 400;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+    }
+
+    .hl-word {
+      color: var(--text-dim);
+      transition: color 0.28s ease;
+    }
+
+    .hl-word.is-lit {
+      color: var(--text-primary);
+    }
+
+    .hl-word.text-indent {
+      margin-left: 1.6em;
+    }
+
+    /* =====================================================================
+       3. PROCESOS Y CAPACITACIONES DESTACADAS (.work_list de dejongm.com)
+       ===================================================================== */
+    .work_list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(56px, 7vw, 104px);
+    }
+
+    .work_item {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(24px, 4vw, 56px);
+      align-items: stretch;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-subtle);
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.75s var(--cubic-default), transform 0.75s var(--cubic-default);
+    }
+
+    .work_item.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .work_text {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 6px 0;
+    }
+
+    .work_meta h3 {
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      color: #FFFFFF;
+    }
+
+    .work_tags {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--c-blue-1);
+      text-transform: lowercase;
+    }
+
+    .work_desc {
+      font-size: 15.5px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+      max-width: 410px;
+    }
+
+    .work_link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: lowercase;
+      color: #FFFFFF;
+      width: fit-content;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(77, 82, 244, 0.5);
+      transition: color 0.25s ease, border-color 0.25s ease, gap 0.25s ease;
+    }
+
+    .work_link:hover {
+      color: var(--c-blue-1);
+      border-color: var(--c-blue-1);
+      gap: 13px;
+    }
+
+    .work_media-wrap {
+      display: block;
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      aspect-ratio: 16 / 10;
+    }
+
+    .work_media-inner {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.38, 0.005, 0.215, 1);
+      will-change: transform;
+    }
+
+    .work_item:hover .work_media-inner {
+      transform: scale(1.035);
+    }
+
+    .work_media-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .work_badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(5, 6, 10, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(77, 82, 244, 0.45);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--c-blue-1);
+    }
+
+    /* =====================================================================
+       4. REEL ARRASTRABLE DE CAPACITACIONES (.archive-marquee de dejongm.com)
+       ===================================================================== */
+    .archive-marquee {
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      margin-top: 38px;
+    }
+
+    .archive-marquee.is-dragging {
+      cursor: grabbing;
+    }
+
+    .archive-marquee_list {
+      display: flex;
+      gap: 22px;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .archive-card {
+      width: clamp(270px, 28vw, 370px);
+      flex-shrink: 0;
+    }
+
+    .archive-card-media {
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: var(--bg-card);
+      margin-bottom: 10px;
+    }
+
+    .archive-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .archive-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .archive-meta span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--c-blue-2);
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       5. SOBRE NOSOTROS + MOSAICO ORBITAL (#about + [data-orbit-tiles-init])
+       ===================================================================== */
+    .about-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 48px;
+    }
+
+    .bento-span-5 {
+      grid-column: span 5;
+    }
+
+    .bento-span-6 {
+      grid-column: span 6;
+    }
+
+    .about-copy {
+      font-size: clamp(21px, 2.3vw, 31px);
+      font-weight: 400;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 32px;
+    }
+
+    .about-copy span {
+      color: var(--text-secondary);
+    }
+
+    .orbit-tiles {
+      position: relative;
+      height: 410px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .orbit-tiles::before {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(77, 82, 244, 0.28) 0%, rgba(14, 179, 232, 0.08) 55%, transparent 75%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .orbit-tiles_item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 210px;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(77, 82, 244, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      background: var(--bg-card);
+      will-change: transform, opacity;
+    }
+
+    .orbit-tiles_item.is-tall {
+      width: 165px;
+      aspect-ratio: 3 / 4;
+    }
+
+    .orbit-tiles_item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* =====================================================================
+       6. ARQUITECTURA & SERVICIOS (3 Filas con Bloques SVG Azules dejongm.com)
+       ===================================================================== */
+    .services-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin: 42px 0 56px;
+    }
+
+    .services-header h2 {
+      font-size: clamp(36px, 5vw, 68px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .services_list {
+      display: flex;
+      flex-direction: column;
+      gap: 54px;
+    }
+
+    .services_item {
+      display: grid;
+      grid-template-columns: 4fr 5fr 3fr;
+      gap: 36px;
+      align-items: start;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s var(--cubic-default), transform 0.7s var(--cubic-default);
+    }
+
+    .services_item.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .services_svg-card {
+      border-radius: 8px;
+      overflow: hidden;
+      background: #080B14;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .services_svg-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .services_col-mid,
+    .services_col-spec {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 22px;
+    }
+
+    .services_col-mid h3 {
+      font-size: 26px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .services_col-mid p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.65;
+      max-width: 440px;
+    }
+
+    .services_col-spec ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-transform: lowercase;
+    }
+
+    /* =====================================================================
+       7. IMPACTO EN PLANTA (Carrusel estilo Testimonials de dejongm.com)
+       ===================================================================== */
+    .testimonials-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: 36px;
+      margin-top: 44px;
+      align-items: start;
+    }
+
+    .testimonials_card {
+      position: relative;
+      z-index: 2;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(77, 82, 244, 0.25);
+      border-radius: 12px;
+      padding: clamp(24px, 4vw, 44px);
+      overflow: hidden;
+    }
+
+    .testimonials_bg-gradient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: linear-gradient(265deg, rgba(5, 6, 10, 0) 10%, var(--gradient-color, #4D52F4) 98%);
+      transition: background-image 0.5s ease;
+    }
+
+    .testimonials_nav {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+
+    .test-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .test-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: #FFFFFF;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .test-btn:hover {
+      border-color: var(--c-blue-1);
+      background: rgba(77, 82, 244, 0.2);
+    }
+
+    .testimonials_item {
+      display: none;
+      position: relative;
+      z-index: 2;
+      animation: softFade 0.45s var(--cubic-default);
+    }
+
+    .testimonials_item.cc-active {
+      display: block;
+    }
+
+    @keyframes softFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .testimonials_item h3 {
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .testimonials_item p {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+    }
+
+    .testimonials_meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13.5px;
+    }
+
+    .testimonials_avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(77, 82, 244, 0.4);
+    }
+
+    .testimonials_avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* =====================================================================
+       8. FAQ ACORDEÓN + CTA CENTRAL + FOOTER DEJONGM.COM
+       ===================================================================== */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 3.5fr 8.5fr;
+      gap: 48px;
+      margin-top: 44px;
+      align-items: start;
+    }
+
+    .faq-left h2 {
+      font-size: clamp(36px, 4.5vw, 60px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+
+    .faq-thumb {
+      width: 132px;
+      height: 132px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(77, 82, 244, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .faq-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .faq_list {
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .faq_item {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .faq_item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 8px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: padding 0.35s var(--cubic-default), background-color 0.35s ease;
+    }
+
+    .faq_item-top h3 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .faq_diamond {
+      width: 10px;
+      height: 10px;
+      background: var(--c-blue-4);
+      transform: rotate(45deg);
+      transition: transform 0.55s cubic-bezier(0.625, 0.05, 0, 1), background-color 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .faq_item[data-faq-status="active"] .faq_item-top {
+      padding-left: 16px;
+      padding-right: 16px;
+      background-color: rgba(77, 82, 244, 0.14);
+    }
+
+    .faq_item[data-faq-status="active"] .faq_diamond {
+      transform: rotate(0deg);
+      background-color: var(--c-blue-1);
+    }
+
+    .faq_item-bottom {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+    }
+
+    .faq_item[data-faq-status="active"] .faq_item-bottom {
+      grid-template-rows: 1fr;
+    }
+
+    .faq_item-bottom-wrap {
+      overflow: hidden;
+    }
+
+    .faq_item-bottom-content {
+      padding: 14px 16px 24px;
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+
+    /* CTA Central */
+    .cta-box {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 0;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(34px, 5vw, 66px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+
+    .cta-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .cta-avatars {
+      display: inline-flex;
+    }
+
+    .cta-avatars img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--bg-black);
+      margin-left: -8px;
+    }
+    .cta-avatars img:first-child { margin-left: 0; }
+
+    /* Footer dejongm.com */
+    .dj-footer {
+      position: relative;
+      padding: 64px 0 42px;
+      border-top: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .footer-top-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+
+    .footer-cols {
+      display: flex;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+
+    .footer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-grad-band {
+      position: relative;
+      height: 128px;
+      margin: 48px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #070A14;
+      border: 1px solid rgba(77, 82, 244, 0.18);
+    }
+
+    #footerBeamCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .footer-grad-lines {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 1px,
+        transparent 1px,
+        transparent 72px
+      );
+      mask-image: linear-gradient(to right, transparent 5%, black 25%, black 75%, transparent 95%);
+      -webkit-mask-image: linear-gradient(to right, transparent 5%, black 25%, black 75%, transparent 95%);
+    }
+
+    .palette-dots {
+      display: inline-flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .palette-dots i {
+      width: 14px;
+      height: 6px;
+      border-radius: 99px;
+      display: block;
+    }
+
+    /* Modales Oscuros */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: #0D111E;
+      color: #F5F7FA;
+      border: 1px solid rgba(77, 82, 244, 0.38);
+      border-top: 3px solid var(--c-blue-7);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+    }
+    .modal-card .form-label {
+      color: #CBD5E1;
+    }
+    .modal-card .form-control {
+      background: #070911;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+    .modal-card .form-control:focus {
+      border-color: var(--c-blue-7);
+    }
+
+    @media (max-width: 960px) {
+      .work_item,
+      .about-row,
+      .services_item,
+      .testimonials-wrap,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .work_media-wrap {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Textura de grano y cortina de carga estilo dejongm.com -->
+  <div class="grain" aria-hidden="true"></div>
+  <div data-transition-dark class="transition-curtain" aria-hidden="true"></div>
+
+  <!-- Cabecera flotante limpia: SIN barra blanca ni letras de navegación arriba -->
+  <header class="floating-header">
+    <div class="dj-container floating-header-inner">
+      <a href="#hero" class="brand-mark" aria-label="AtlasQR Inicio">
+        <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+          <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="#4D52F4" stroke-width="2.4" fill="#05060A"/>
+          <circle cx="20" cy="20" r="6" stroke="#0EB3E8" stroke-width="2.2" fill="none"/>
+        </svg>
+        <span>atlasqr</span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="dj-btn" onclick="openModal('loginModal')">
+          <span class="dj-btn-bg"></span>
+          <span class="dj-btn-content">
+            <span class="dj-diamond"></span>
+            <span class="dj-btn-text-grid" data-text="Iniciar Sesión"><span>Iniciar Sesión</span></span>
+          </span>
+        </button>
+
+        <button type="button" class="dj-btn is-ghost" onclick="openModal('registerModal')">
+          <span class="dj-btn-bg"></span>
+          <span class="dj-btn-content">
+            <span class="dj-btn-text-grid" data-text="Registrarse"><span>Registrarse</span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         1. HERO SECTION (dejongm.com)
+         =================================================================== -->
+    <section id="hero" class="cc-hero">
+      <div class="dj-container">
+        <div class="hero-main-row">
+          <h1 data-animate="heading" class="hero-h1">
+            Reduzca el tiempo de<br>capacitación con <span class="u-text-accent">vídeos especializados.</span>
+          </h1>
+          <p class="hero-sub">
+            Microlearning de 3 a 5 minutos, acceso instantáneo por código QR en máquinas y control centralizado para Recursos Humanos.
+          </p>
+        </div>
+
+        <div class="hero_bg">
+          <div class="hero_gradient-bar-1"></div>
+          <div class="hero_gradient-bar-2"></div>
+          <canvas id="heroBeamCanvas" aria-hidden="true"></canvas>
+          <div class="hero_bg-lines"></div>
+          <div class="hero_bg-fade"></div>
+        </div>
+
+        <div class="hero_secondary">
+          <hr class="u-border" />
+          <div class="hero_secondary-row">
+            <span>plataforma pwa &amp; panel web • node.js + express</span>
+            <span class="eyebrow-wrap"><span class="eyebrow-slash">//</span> desliza para explorar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. STATEMENT CON ILUMINACIÓN POR SCROLL ([data-highlight-text])
+         =================================================================== -->
+    <section class="dj-section" style="padding-bottom: 48px;">
+      <div class="dj-container">
+        <div class="statement-row">
+          <h2 data-highlight-text class="statement-h2">
+            Transformamos la capacitación operativa en piso de planta. Cada máquina cuenta con su propio código QR para que el operador visualice el proceso exacto en su celular y domine la tarea en minutos.
+          </h2>
+          <div class="eyebrow-wrap">
+            <span class="eyebrow-slash">//</span>
+            <span>procesos y capacitaciones</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. PROCESOS Y CAPACITACIONES DESTACADAS (.work_list)
+         =================================================================== -->
+    <section id="procesos" class="dj-section" style="padding-top: 24px;">
+      <div class="dj-container">
+        <div class="work_list">
+
+          <!-- Proceso 01: Escaneo QR -->
+          <article data-work-item class="work_item">
+            <div class="work_text">
+              <div class="work_meta">
+                <h3>Acceso por Código QR</h3>
+                <div class="work_tags">colección: codigos_qr • máquinas y estaciones</div>
+              </div>
+              <p class="work_desc">
+                Códigos QR adheridos directamente en las máquinas o áreas de trabajo que el operador escanea con su celular para abrir el video instructivo al instante.
+              </p>
+              <a href="/pwa.html" class="work_link">
+                <span>abrir escáner en pwa</span>
+                <span>↗</span>
+              </a>
+            </div>
+            <a href="/pwa.html" class="work_media-wrap">
+              <div class="work_media-inner">
+                <img src="/img/proc-qr.jpg" alt="Operador escaneando código QR en máquina CNC" loading="lazy" />
+              </div>
+              <span class="work_badge">01 // escaneo instantáneo</span>
+            </a>
+          </article>
+
+          <!-- Proceso 02: Microlearning en Video -->
+          <article data-work-item class="work_item">
+            <div class="work_text">
+              <div class="work_meta">
+                <h3>Microlearning en Video</h3>
+                <div class="work_tags">colección: videos • cápsulas de 3 a 5 minutos</div>
+              </div>
+              <p class="work_desc">
+                Reproductor móvil optimizado para videos cortos, explicativos y muy visuales que desglosan pasos críticos de operación, calibración y seguridad industrial.
+              </p>
+              <a href="/pwa.html?qr=QR-CNC-04" class="work_link">
+                <span>reproducir cápsula demo</span>
+                <span>↗</span>
+              </a>
+            </div>
+            <a href="/pwa.html?qr=QR-CNC-04" class="work_media-wrap">
+              <div class="work_media-inner">
+                <img src="/img/proc-micro.jpg" alt="Técnicos visualizando capacitación microlearning en planta" loading="lazy" />
+              </div>
+              <span class="work_badge">02 // 3 a 5 minutos</span>
+            </a>
+          </article>
+
+          <!-- Proceso 03: Panel de Control Empresa -->
+          <article data-work-item class="work_item">
+            <div class="work_text">
+              <div class="work_meta">
+                <h3>Panel de Control RRHH</h3>
+                <div class="work_tags">colección: empresas • plataforma web admin</div>
+              </div>
+              <p class="work_desc">
+                Plataforma web diseñada únicamente para administradores y gerentes de Recursos Humanos: subir videos de capacitación, eliminar videos y generar QRs para cada video.
+              </p>
+              <a href="/admin.html" class="work_link">
+                <span>ir al dashboard web</span>
+                <span>↗</span>
+              </a>
+            </div>
+            <a href="/admin.html" class="work_media-wrap">
+              <div class="work_media-inner">
+                <img src="/img/proc-admin.jpg" alt="Panel de control para Recursos Humanos y generación de códigos QR" loading="lazy" />
+              </div>
+              <span class="work_badge">03 // gestión rrhh</span>
+            </a>
+          </article>
+
+          <!-- Proceso 04: Historial y Permisos -->
+          <article data-work-item class="work_item">
+            <div class="work_text">
+              <div class="work_meta">
+                <h3>Historial y Permisos</h3>
+                <div class="work_tags">usuarios • historial_videos_vistos</div>
+              </div>
+              <p class="work_desc">
+                La aplicación móvil progresiva permite visualizar el historial del contenido multimedia visto, registrar los datos del usuario y controlar los permisos asignados.
+              </p>
+              <a href="/pwa.html" class="work_link">
+                <span>ver historial y perfil</span>
+                <span>↗</span>
+              </a>
+            </div>
+            <a href="/pwa.html" class="work_media-wrap">
+              <div class="work_media-inner">
+                <img src="/img/proc-safety.jpg" alt="Supervisión de procesos e historial de capacitación en planta" loading="lazy" />
+              </div>
+              <span class="work_badge">04 // trazabilidad</span>
+            </a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. REEL ARRASTRABLE DE MÓDULOS DE CAPACITACIÓN (.archive-marquee)
+         =================================================================== -->
+    <section class="dj-section" style="padding-top: 20px;">
+      <div class="dj-container">
+        <hr class="u-border" />
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:28px;">
+          <div class="eyebrow-wrap">
+            <span class="eyebrow-slash">//</span>
+            <span>catálogo visual de procesos (arrastra para explorar)</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-draggable-marquee-init class="archive-marquee">
+        <div data-draggable-marquee-list class="archive-marquee_list">
+          <div class="archive-card">
+            <div class="archive-card-media"><img src="/img/proc-qr.jpg" alt="Calibración CNC" /></div>
+            <div class="archive-meta"><span>Arranque y Calibración CNC</span><span>03:35 min</span></div>
+          </div>
+          <div class="archive-card">
+            <div class="archive-card-media"><img src="/img/proc-micro.jpg" alt="Ensamble de precisión" /></div>
+            <div class="archive-meta"><span>Secuencia de Ensamble Línea 2</span><span>04:10 min</span></div>
+          </div>
+          <div class="archive-card">
+            <div class="archive-card-media"><img src="/img/proc-safety.jpg" alt="Protocolo LOTO" /></div>
+            <div class="archive-meta"><span>Verificación Seguridad LOTO</span><span>04:05 min</span></div>
+          </div>
+          <div class="archive-card">
+            <div class="archive-card-media"><img src="/img/proc-admin.jpg" alt="Emisión de QR" /></div>
+            <div class="archive-meta"><span>Generación de Etiquetas QR</span><span>panel rrhh</span></div>
+          </div>
+          <div class="archive-card">
+            <div class="archive-card-media"><img src="/img/hero-2.jpg" alt="Inspección operativa" /></div>
+            <div class="archive-meta"><span>Inspección Previa de Turno</span><span>03:15 min</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. SOBRE NOSOTROS + MOSAICO ORBITAL (#sobre-nosotros)
+         =================================================================== -->
+    <section id="sobre-nosotros" class="dj-section">
+      <div class="dj-container">
+        <hr class="u-border" />
+        <div style="margin-top: 28px;">
+          <div class="eyebrow-wrap">
+            <span class="eyebrow-slash">//</span>
+            <span>sobre nosotros</span>
+          </div>
+        </div>
+
+        <div class="about-row">
+          <div>
+            <p class="about-copy">
+              Nuestra plataforma nace para modernizar el entrenamiento industrial. <span>Sustituimos carpetas físicas y sesiones largas por microcápsulas conectadas en tiempo real entre el piso de producción y Recursos Humanos, respaldadas por una arquitectura sólida en Node.js y Express.</span>
+            </p>
+            <button type="button" class="dj-btn" onclick="openModal('registerModal')">
+              <span class="dj-btn-bg"></span>
+              <span class="dj-btn-content">
+                <span class="dj-diamond"></span>
+                <span class="dj-btn-text-grid" data-text="Registrar Usuario"><span>Registrar Usuario</span></span>
+              </span>
+            </button>
+          </div>
+
+          <div data-orbit-tiles-init class="orbit-tiles">
+            <div data-orbit-tiles-item class="orbit-tiles_item">
+              <img src="/img/proc-qr.jpg" alt="Escaneo QR" loading="lazy" />
+            </div>
+            <div data-orbit-tiles-item class="orbit-tiles_item is-tall">
+              <img src="/img/proc-safety.jpg" alt="Seguridad industrial" loading="lazy" />
+            </div>
+            <div data-orbit-tiles-item class="orbit-tiles_item">
+              <img src="/img/proc-micro.jpg" alt="Microlearning en equipo" loading="lazy" />
+            </div>
+            <div data-orbit-tiles-item class="orbit-tiles_item">
+              <img src="/img/proc-admin.jpg" alt="Dashboard RRHH" loading="lazy" />
+            </div>
+            <div data-orbit-tiles-item class="orbit-tiles_item is-tall">
+              <img src="/img/hero-4.jpg" alt="Planta de manufactura" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. ARQUITECTURA & MODELO DE COLECCIONES (#arquitectura)
+         =================================================================== -->
+    <section id="arquitectura" class="dj-section">
+      <div class="dj-container">
+        <hr class="u-border" />
+        <div class="services-header">
+          <h2>Ecosistema</h2>
+          <div class="eyebrow-wrap">
+            <span class="eyebrow-slash">//</span>
+            <span>interfaces y modelo node.js</span>
+          </div>
+        </div>
+
+        <div class="services_list">
+          <!-- Bloque 1: PWA Móvil -->
+          <div class="services_item">
+            <div class="services_svg-card">
+              <svg viewBox="0 0 448 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="448" height="252" fill="#070A14"/>
+                <path fill="url(#b1-a)" d="M236 209h237v72H236z" transform="rotate(180 236 209)"/>
+                <path fill="url(#b1-b)" d="M212-1h138v72H212z" transform="rotate(90 212 -1)"/>
+                <path fill="url(#b1-c)" d="M0 0h237v72H0z" transform="matrix(1 0 0 -1 212 113)"/>
+                <path fill="url(#b1-d)" d="M308 113h140v72H308z" transform="rotate(90 308 113)"/>
+                <defs>
+                  <linearGradient id="b1-a" x1="473" x2="236" y1="245" y2="245" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0EB3E8"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b1-b" x1="212" x2="350" y1="35" y2="33" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#19A3EA"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b1-c" x1="237" x2="0" y1="36" y2="36" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#2392EC"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b1-d" x1="448" x2="308" y1="149" y2="149" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#0EB3E8"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="services_col-mid">
+              <h3>Aplicación Móvil Progresiva</h3>
+              <p>
+                Diseñada para los operadores en planta: permite visualizar al instante el contenido de los códigos QR, consultar el historial multimedia visto y registrar datos y permisos del usuario.
+              </p>
+            </div>
+            <div class="services_col-spec">
+              <ul>
+                <li>lector de códigos qr,</li>
+                <li>reproductor 3 a 5 min,</li>
+                <li>historial multimedia,</li>
+                <li>registro y permisos</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Plataforma Web Admin -->
+          <div class="services_item">
+            <div class="services_svg-card">
+              <svg viewBox="0 0 448 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="448" height="252" fill="#070A14"/>
+                <path fill="url(#b2-a)" d="M0 0h448v84H0z" transform="matrix(1 0 0 -1 0 252)"/>
+                <rect width="128" height="128" x="246" y="40" fill="url(#b2-b)" rx="64" transform="rotate(90 246 40)"/>
+                <path fill="url(#b2-c)" d="M246 168h168v84H246z" transform="rotate(-90 246 168)"/>
+                <defs>
+                  <linearGradient id="b2-a" x1="448" x2="0" y1="42" y2="41" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#2D82EE"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b2-b" x1="374" x2="290" y1="152" y2="90" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#3872F0"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b2-c" x1="414" x2="246" y1="210" y2="207" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#4262F2"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="services_col-mid">
+              <h3>Plataforma Web Administradores</h3>
+              <p>
+                Sistema exclusivo para gerentes de Recursos Humanos y administradores encargado de subir los videos de capacitación, eliminar videos y generar códigos QR individuales por máquina.
+              </p>
+            </div>
+            <div class="services_col-spec">
+              <ul>
+                <li>subida de videos mp4,</li>
+                <li>eliminación de catálogo,</li>
+                <li>generador de qrs png,</li>
+                <li>auditoría de planta</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bloque 3: Modelo Node.js + Express + 5 Colecciones -->
+          <div class="services_item">
+            <div class="services_svg-card">
+              <svg viewBox="0 0 448 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="448" height="252" fill="#070A14"/>
+                <path fill="url(#b3-a)" d="M0 0h448v84H0z" transform="matrix(1 0 0 -1 0 252)"/>
+                <path fill="url(#b3-b)" d="M361 168h274v84H361z" transform="rotate(-180 361 168)"/>
+                <path fill="url(#b3-c)" d="M0 0h156v84H0z" transform="matrix(1 0 0 -1 146 84)"/>
+                <defs>
+                  <linearGradient id="b3-a" x1="448" x2="200" y1="42" y2="-140" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#4D52F4"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b3-b" x1="608" x2="450" y1="236" y2="100" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#4262F2"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="b3-c" x1="141" x2="20" y1="68" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#4D52F4"/><stop offset="1" stop-color="#070A14" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="services_col-mid">
+              <h3>Modelo Node.js &amp; Express</h3>
+              <p>
+                Backend estructurado con esquemas Mongoose y endpoints REST listos para conectarse directamente a MongoDB Atlas con tus 5 colecciones modeladas.
+              </p>
+            </div>
+            <div class="services_col-spec">
+              <ul>
+                <li>1. usuarios,</li>
+                <li>2. empresas,</li>
+                <li>3. videos,</li>
+                <li>4. codigos_qr,</li>
+                <li>5. historial_videos_vistos</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         7. RESULTADOS EN OPERACIÓN ([data-testimonial-wrap])
+         =================================================================== -->
+    <section class="dj-section">
+      <div class="dj-container">
+        <hr class="u-border" />
+        <div data-testimonial-wrap class="testimonials-wrap">
+          <div class="eyebrow-wrap">
+            <span class="eyebrow-slash">//</span>
+            <span>escenarios de aplicación</span>
+          </div>
+
+          <div class="testimonials_card">
+            <div class="testimonials_bg-gradient"></div>
+            <div class="testimonials_nav">
+              <span>0<span data-current>1</span> <span style="color:var(--text-secondary);">/ 0<span data-total>3</span></span></span>
+              <div class="test-controls">
+                <button type="button" data-prev class="test-btn" aria-label="Anterior">←</button>
+                <button type="button" data-next class="test-btn" aria-label="Siguiente">→</button>
+              </div>
+            </div>
+
+            <div data-testimonial-item class="testimonials_item cc-active">
+              <h3>Inducción inmediata frente a máquina</h3>
+              <p>
+                En lugar de detener al supervisor durante horas, el nuevo operador escanea el código QR del torno CNC y sigue los pasos clave en un video de 3 minutos con verificación inmediata.
+              </p>
+              <div class="testimonials_meta">
+                <div class="testimonials_avatar"><img src="/img/proc-qr.jpg" alt="" /></div>
+                <div>
+                  <div style="font-weight:500;">Líneas de Maquinado y Ensamble</div>
+                  <div style="color:var(--text-secondary); font-size:12.5px;">Acceso directo vía PWA Móvil</div>
+                </div>
+              </div>
+            </div>
+
+            <div data-testimonial-item class="testimonials_item">
+              <h3>Actualización instantánea por Recursos Humanos</h3>
+              <p>
+                Cuando cambia un procedimiento de seguridad, RRHH reemplaza el video desde el Panel Web y genera el código QR actualizado en segundos para toda la planta.
+              </p>
+              <div class="testimonials_meta">
+                <div class="testimonials_avatar"><img src="/img/proc-admin.jpg" alt="" /></div>
+                <div>
+                  <div style="font-weight:500;">Gerencia de Capacitación y RRHH</div>
+                  <div style="color:var(--text-secondary); font-size:12.5px;">Plataforma Web Exclusiva Admin</div>
+                </div>
+              </div>
+            </div>
+
+            <div data-testimonial-item class="testimonials_item">
+              <h3>Trazabilidad completa de capacitaciones vistas</h3>
+              <p>
+                Cada visualización registra porcentaje completado, dispositivo, fecha y código QR escaneado dentro de la colección historial_videos_vistos.
+              </p>
+              <div class="testimonials_meta">
+                <div class="testimonials_avatar"><img src="/img/proc-safety.jpg" alt="" /></div>
+                <div>
+                  <div style="font-weight:500;">Auditoría y Seguridad Industrial</div>
+                  <div style="color:var(--text-secondary); font-size:12.5px;">Esquemas Mongoose en Node.js</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         8. PREGUNTAS CLAVE (FAQ Acordeón dejongm.com) + CTA CENTRAL
+         =================================================================== -->
+    <section class="dj-section">
+      <div class="dj-container">
+        <hr class="u-border" />
+        <div class="faq-grid">
+          <div class="faq-left">
+            <h2>Detalles</h2>
+            <div class="faq-thumb">
+              <img src="/img/proc-micro.jpg" alt="Capacitación en video" />
+            </div>
+            <p style="font-size:15px; color:var(--text-secondary); margin-bottom:18px;">
+              Explora directamente cualquiera de las dos interfaces conectadas a Express.
+            </p>
+            <a href="/pwa.html" class="dj-btn">
+              <span class="dj-btn-bg"></span>
+              <span class="dj-btn-content">
+                <span class="dj-diamond"></span>
+                <span class="dj-btn-text-grid" data-text="Abrir App PWA"><span>Abrir App PWA</span></span>
+              </span>
+            </a>
+          </div>
+
+          <div data-faq-init>
+            <ul class="faq_list">
+              <li data-faq-status="active" class="faq_item">
+                <div data-faq-toggle class="faq_item-top">
+                  <h3>¿Cuáles son las 5 colecciones modeladas en Node.js?</h3>
+                  <span class="faq_diamond"></span>
+                </div>
+                <div class="faq_item-bottom">
+                  <div class="faq_item-bottom-wrap">
+                    <div class="faq_item-bottom-content">
+                      El servidor Express cuenta con modelos Mongoose para: <code>usuarios</code>, <code>empresas</code>, <code>videos</code>, <code>codigos_qr</code> e <code>historial_videos_vistos</code>.
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li data-faq-status="not-active" class="faq_item">
+                <div data-faq-toggle class="faq_item-top">
+                  <h3>¿Qué funciones incluye la Aplicación Móvil Progresiva (PWA)?</h3>
+                  <span class="faq_diamond"></span>
+                </div>
+                <div class="faq_item-bottom">
+                  <div class="faq_item-bottom-wrap">
+                    <div class="faq_item-bottom-content">
+                      Permite escanear o ingresar códigos QR de máquinas, reproducir microlearning de 3 a 5 minutos, consultar el historial de contenido multimedia visto y registrar datos y permisos del usuario.
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li data-faq-status="not-active" class="faq_item">
+                <div data-faq-toggle class="faq_item-top">
+                  <h3>¿Qué funciones son exclusivas de la Plataforma Web?</h3>
+                  <span class="faq_diamond"></span>
+                </div>
+                <div class="faq_item-bottom">
+                  <div class="faq_item-bottom-wrap">
+                    <div class="faq_item-bottom-content">
+                      Está diseñada únicamente para administradores de Recursos Humanos: subir videos de capacitación, eliminar videos del sistema y generar códigos QR descargables para cada video.
+                    </div>
+                  </div>
+                </div>
+              </li>
+
+              <li data-faq-status="not-active" class="faq_item">
+                <div data-faq-toggle class="faq_item-top">
+                  <h3>¿Cómo se conecta con Express y MongoDB Atlas?</h3>
+                  <span class="faq_diamond"></span>
+                </div>
+                <div class="faq_item-bottom">
+                  <div class="faq_item-bottom-wrap">
+                    <div class="faq_item-bottom-content">
+                      Todas las vistas consumen las rutas REST en <code>/api/*</code> servidas por Express. Basta colocar tu cadena <code>MONGODB_URI</code> en el archivo <code>.env</code> para persistir en la nube, o usar el modo local precargado.
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Central -->
+    <section class="dj-section" style="padding-top: 24px;">
+      <div class="dj-container">
+        <div class="cta-box">
+          <h2>¿Listo para acelerar la<br>capacitación en su planta?</h2>
+          <div class="cta-meta-row">
+            <span class="cta-avatars">
+              <img src="/img/proc-qr.jpg" alt="" />
+              <img src="/img/proc-micro.jpg" alt="" />
+              <img src="/img/proc-safety.jpg" alt="" />
+            </span>
+            <span>pwa móvil + panel admin</span>
+            <span style="color:var(--c-blue-1);">//</span>
+            <span>express + node.js</span>
+          </div>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <a href="/pwa.html" class="dj-btn">
+              <span class="dj-btn-bg"></span>
+              <span class="dj-btn-content">
+                <span class="dj-diamond"></span>
+                <span class="dj-btn-text-grid" data-text="Entrar a PWA Móvil"><span>Entrar a PWA Móvil</span></span>
+              </span>
+            </a>
+            <a href="/admin.html" class="dj-btn is-ghost">
+              <span class="dj-btn-bg"></span>
+              <span class="dj-btn-content">
+                <span class="dj-btn-text-grid" data-text="Panel Web Admin"><span>Panel Web Admin</span></span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       FOOTER ESTILO DEJONGM.COM
+       =================================================================== -->
+  <footer class="dj-footer">
+    <div class="dj-container">
+      <div class="footer-top-row">
+        <div>
+          <div style="font-weight:600; color:#fff; margin-bottom:6px;">atlasqr microlearning</div>
+          <div style="color:var(--text-secondary);">hora local • <span data-current-time-hours>00</span>:<span data-current-time-minutes>00</span>:<span data-current-time-seconds>00</span></div>
+          <div class="palette-dots" title="Paleta cromática activa">
+            <i style="background:#0EB3E8;"></i>
+            <i style="background:#19A3EA;"></i>
+            <i style="background:#2392EC;"></i>
+            <i style="background:#2D82EE;"></i>
+            <i style="background:#3872F0;"></i>
+            <i style="background:#4262F2;"></i>
+            <i style="background:#4D52F4;"></i>
+          </div>
+        </div>
+
+        <div class="footer-cols">
+          <ul data-text-push-list class="footer-list">
+            <li><a data-text-push-link href="#procesos"><span data-text="procesos" class="link-inner"><span class="link-text">procesos</span></span></a></li>
+            <li><a data-text-push-link href="#sobre-nosotros"><span data-text="sobre nosotros" class="link-inner"><span class="link-text">sobre nosotros</span></span></a></li>
+            <li><a data-text-push-link href="#arquitectura"><span data-text="ecosistema" class="link-inner"><span class="link-text">ecosistema</span></span></a></li>
+          </ul>
+
+          <ul data-text-push-list class="footer-list">
+            <li><a data-text-push-link href="/pwa.html"><span data-text="aplicación pwa" class="link-inner"><span class="link-text">aplicación pwa</span></span></a></li>
+            <li><a data-text-push-link href="/admin.html"><span data-text="panel web admin" class="link-inner"><span class="link-text">panel web admin</span></span></a></li>
+            <li><a data-text-push-link href="#" onclick="openModal('loginModal'); return false;"><span data-text="iniciar sesión" class="link-inner"><span class="link-text">iniciar sesión</span></span></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-grad-band">
+        <canvas id="footerBeamCanvas" aria-hidden="true"></canvas>
+        <div class="footer-grad-lines"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-secondary);">
+        <div>© <span data-footer-year>2026</span> AtlasQR • Node.js &amp; Express</div>
+        <a href="#hero" class="dj-btn is-ghost" style="padding:8px 16px; font-size:12px;">
+          <span class="dj-btn-bg"></span>
+          <span class="dj-btn-content">
+            <span class="dj-btn-text-grid" data-text="volver arriba ↑"><span>volver arriba ↑</span></span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Iniciar Sesión -->
+  <div class="modal-backdrop" id="loginModal" onclick="if(event.target===this) closeModal('loginModal')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 style="font-size:19px; font-weight:600;">Iniciar Sesión</h2>
+        <button class="btn btn-outline btn-sm" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.2);" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Selecciona usuario registrado</label>
+          <select id="loginUserSelect" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Plataforma de destino</label>
+          <select id="loginTargetSelect" class="form-control">
+            <option value="auto">Automático según rol (Admin → Web / Operador → PWA)</option>
+            <option value="pwa">Aplicación Móvil Progresiva (PWA)</option>
+            <option value="admin">Plataforma Web (Administradores RRHH)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Entrar a la Plataforma →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Registrarse -->
+  <div class="modal-backdrop" id="registerModal" onclick="if(event.target===this) closeModal('registerModal')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 style="font-size:19px; font-weight:600;">Registrar Usuario</h2>
+        <button class="btn btn-outline btn-sm" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.2);" onclick="closeModal('registerModal')">✕</button>
+      </div>
+      <form id="landingRegisterForm">
+        <div class="form-group">
+          <label class="form-label">Nombre completo</label>
+          <input type="text" name="nombre" class="form-control" placeholder="Ej. Mariana Torres" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" name="correo" class="form-control" placeholder="mariana@empresa.com" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Puesto</label>
+            <input type="text" name="puesto" class="form-control" placeholder="Operador / Gerente" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Área</label>
+            <input type="text" name="area" class="form-control" placeholder="Producción / RRHH" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rol y Permisos</label>
+          <select name="rol" class="form-control">
+            <option value="operador">Operador (PWA Móvil: QR + Videos + Historial)</option>
+            <option value="supervisor">Supervisor (PWA + Generar QR)</option>
+            <option value="admin_rrhh">Administrador RRHH (Panel Web Completo)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Crear Cuenta y Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/dejongm-motion.js"></script>
+  <script>
+    let cachedUsers = [];
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    fetch('/api/usuarios')
+      .then((r) => r.json())
+      .then((users) => {
+        cachedUsers = users;
+        const sel = document.getElementById('loginUserSelect');
+        seinn = users
+          .map((u) => `<option value="${u._id}">${u.nombre} — ${u.rol}</option>`)
+          .join('');
+      })
+      .catch(() => { });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('loginUserSelect').value;
+      const target = document.getElementById('loginTargetSelect').value;
+      const user = cachedUsers.find((u) => u._id === userId);
+      if (user) {
+        localStorage.setItem('atlas_active_user_id', user._id);
+      }
+
+      if (target === 'admin' || (target === 'auto' && user && user.rol === 'admin_rrhh')) {
+        window.location.href = '/admin.html';
+      } else {
+        window.location.href = '/pwa.html';
+      }
+    });
+
+    document.getElementById('landingRegisterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const res = await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: f.nombre.value,
+          correo: f.correo.value,
+          puesto: f.puesto.value,
+          area: f.area.value,
+          rol: f.rol.value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Error al registrar');
+        return;
+      }
+      localStorage.setItem('atlas_active_user_id', data._id);
+      window.location.href = data.rol === 'admin_rrhh' ? '/admin.html' : '/pwa.html';
+    });
+  </script>
+</body>
+
+</html>
