@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GearStream • Admin</title>
+  <link rel="icon" href="/icons/logo_gearstream.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/atlas-theme.css" />
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background-color: #080B14;
+      color: #FFFFFF;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--atlas-border);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .sidebar-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--atlas-spring-green);
+      color: var(--atlas-evergreen);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #B8C9CE;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .side-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .side-btn.active {
+      background: rgba(77, 82, 244, 0.18);
+      color: var(--blue-1);
+      border-left: 3px solid var(--blue-7);
+    }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      background: var(--atlas-canvas);
+    }
+
+    .topbar {
+      background: #080B14;
+      border-bottom: 1px solid var(--atlas-border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .content-pad {
+      padding: 26px 28px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .admin-section {
+      display: none;
+    }
+    .admin-section.active {
+      display: block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      border-left: 4px solid var(--atlas-spring-green);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--atlas-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 6px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 14px;
+      background: #080B14;
+      color: var(--atlas-text-secondary);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--atlas-border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--atlas-border);
+      vertical-align: middle;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .qr-card {
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-card img {
+      width: 165px;
+      height: 165px;
+      border: 1px solid var(--atlas-border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      background: #FFFFFF;
+    }
+
+    @media (max-width: 960px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <img src="/icons/logo_gearstream.png" alt="GearStream" style="width: 36px; height: 36px; object-fit: contain; display: block;" />
+          <div>
+            <div style="font-weight:800; font-size:15px;">GearStream Admin</div>
+            <div style="font-size:11.5px; color:#8EA4AC;">Panel Web RRHH</div>
+          </div>
+        </div>
+
+        <nav class="side-nav">
+          <button class="side-btn active" data-sec="dashboard" onclick="switchAdminSection('dashboard')">
+            <span>📊</span> Resumen General
+          </button>
+          <button class="side-btn" data-sec="videos" onclick="switchAdminSection('videos')">
+            <span>🎬</span> Subir y Eliminar Videos
+          </button>
+          <button class="side-btn" data-sec="qrs" onclick="switchAdminSection('qrs')">
+            <span>📱</span> Generador de QRs
+          </button>
+          <button class="side-btn" data-sec="users" onclick="switchAdminSection('users')">
+            <span>👥</span> Usuarios, Empresas y Permisos
+          </button>
+        </nav>
+      </div>
+
+      <div style="padding-top:16px; border-top:1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; gap:8px;">
+        <span id="adminDbBadge" class="badge badge-dark">API Express Activa</span>
+        <a href="/pwa.html" class="btn btn-primary btn-sm" style="width:100%;">Ver PWA Operador →</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle" style="font-size:19px; font-weight:800;">Resumen General</h1>
+          <p style="font-size:12.5px; color:var(--atlas-text-muted);">Plataforma exclusiva para administradores de capacitación y RRHH</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span class="badge badge-green">Rol: Admin RRHH</span>
+          <a href="/" class="btn btn-outline btn-sm">Inicio</a>
+        </div>
+      </header>
+
+      <div class="content-pad">
+        <!-- SECCIÓN 1: DASHBOARD -->
+        <section id="sec-dashboard" class="admin-section active">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label">Videos Microlearning</div>
+              <div class="kpi-value" id="kpiVideos">0</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Códigos QR Activos</div>
+              <div class="kpi-value" id="kpiQrs">0</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Escaneos en Planta</div>
+              <div class="kpi-value" id="kpiScans">0</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Usuarios Registrados</div>
+              <div class="kpi-value" id="kpiUsers">0</div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <div>
+                <h2 style="font-size:16px; font-weight:700;">Actividad Reciente (<span class="mono">historial_videos_vistos</span>)</h2>
+                <p style="font-size:13px; color:var(--atlas-text-muted);">Últimas reproducciones registradas desde la PWA móvil</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="loadAllAdminData()">Actualizar</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Operador</th>
+                    <th>Video</th>
+                    <th>Progreso</th>
+                    <th>Dispositivo</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="adminHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 2: GESTIÓN DE VIDEOS -->
+        <section id="sec-videos" class="admin-section">
+          <div class="split-grid">
+            <div class="card" style="padding:20px;">
+              <h2 style="font-size:16px; font-weight:700; margin-bottom:4px;">Subir Nuevo Video (3–5 min)</h2>
+              <p style="font-size:12.5px; color:var(--atlas-text-muted); margin-bottom:14px;">Colección <span class="mono">videos</span></p>
+              <form id="uploadVideoForm">
+                <div class="form-group">
+                  <label class="form-label">Título del video</label>
+                  <input type="text" name="titulo" class="form-control" placeholder="Ej. Cambio de Herramental CNC" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Máquina o Área</label>
+                  <input type="text" name="maquina_area" class="form-control" placeholder="Ej. Centro de Maquinado #02" required />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                  <div class="form-group">
+                    <label class="form-label">Categoría</label>
+                    <input type="text" name="categoria" class="form-control" value="Operación de Maquinaria" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Duración (seg)</label>
+                    <input type="number" name="duracion_segundos" class="form-control" value="210" min="60" max="360" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Descripción breve</label>
+                  <textarea name="descripcion" rows="2" class="form-control" placeholder="Objetivo de la microcápsula..." required></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Pasos clave (uno por línea)</label>
+                  <textarea name="pasos_clave" rows="3" class="form-control" placeholder="1. Verificar EPP&#10;2. Validar presión de aire"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Archivo de video (.mp4) o URL</label>
+                  <input type="file" name="archivo_video" accept="video/*" class="form-control" style="margin-bottom:6px;" />
+                  <input type="url" name="url_video" class="form-control" placeholder="O pega una URL externa https://..." />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Subir Video a Plataforma</button>
+              </form>
+            </div>
+
+            <div class="card" style="padding:20px;">
+              <h2 style="font-size:16px; font-weight:700; margin-bottom:14px;">Catálogo de Videos Activos</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Título / Máquina</th>
+                      <th>Duración</th>
+                      <th>Categoría</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminVideosBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 3: GENERADOR DE CÓDIGOS QR -->
+        <section id="sec-qrs" class="admin-section">
+          <div class="split-grid">
+            <div class="card" style="padding:20px;">
+              <h2 style="font-size:16px; font-weight:700; margin-bottom:4px;">Generar Código QR</h2>
+              <p style="font-size:12.5px; color:var(--atlas-text-muted); margin-bottom:14px;">Colección <span class="mono">codigos_qr</span></p>
+              <form id="generateQrForm">
+                <div class="form-group">
+                  <label class="form-label">Video instructivo vinculado</label>
+                  <select name="video_id" id="qrVideoSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ubicación física / Máquina</label>
+                  <input type="text" name="etiqueta_ubicacion" class="form-control" placeholder="Ej. Prensa #05 - Tablero Lateral" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Área de planta</label>
+                  <input type="text" name="area" class="form-control" placeholder="Ej. Nave A - Estampado" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Código personalizado (opcional)</label>
+                  <input type="text" name="codigo" class="form-control mono" placeholder="Ej. QR-PRENSA-05" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Generar Código QR</button>
+              </form>
+            </div>
+
+            <div>
+              <div id="adminQrGrid" class="qr-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: USUARIOS, PERMISOS Y EMPRESAS -->
+        <section id="sec-users" class="admin-section">
+          <div class="card" style="padding:20px; margin-bottom:20px;">
+            <h2 style="font-size:16px; font-weight:700; margin-bottom:12px;">Empresas Registradas (<span class="mono">empresas</span>)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Empresa</th>
+                    <th>RFC</th>
+                    <th>Industria</th>
+                    <th>Plan</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCompaniesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px;">
+            <h2 style="font-size:16px; font-weight:700; margin-bottom:12px;">Usuarios y Permisos (<span class="mono">usuarios</span>)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol / Área</th>
+                    <th>Permisos Clave</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

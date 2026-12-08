@@ -11,11 +11,11 @@
   --navy: #0B1226;
   --text-main: #0B1226;
   --text-sub: #64748B;
-  --card-bg: rgba(255, 255, 255, 0.94);
-  --border-soft: rgba(15, 23, 42, 0.07);
-  --radius-card: 22px;
-  --radius-pill: 9999px;
-  --shadow-card: 0 10px 30px rgba(35, 146, 236, 0.08);
+  --card-bg: #FFFFFF;
+  --border-soft: rgba(45, 130, 238, 0.55);
+  --radius-card: 8px;
+  --radius-pill: 8px;
+  --shadow-card: 0 4px 16px rgba(11, 18, 38, 0.04);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,11 +24,7 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text-main);
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 12% 10%, rgba(14, 179, 232, 0.22) 0%, transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(77, 82, 244, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 75% 88%, rgba(35, 146, 236, 0.16) 0%, transparent 44%),
-    linear-gradient(155deg, #E3EEFF 0%, #F2F7FF 52%, #DCE9FF 100%);
+  background: #F5F5F7;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -70,7 +66,7 @@ button, input, select, textarea { font-family: inherit; }
 .brand-icon {
   width: 42px;
   height: 42px;
-  border-radius: 13px;
+  border-radius: 8px;
   background: linear-gradient(135deg, var(--b1), var(--b7));
   color: #FFFFFF;
   display: grid;
@@ -121,14 +117,14 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .nav-pill-btn:hover {
-  color: var(--navy);
-  background: #F1F5FF;
+  color: #000000;
+  background: #F3F4F6;
 }
 
 .nav-pill-btn.active {
-  background: var(--navy);
-  color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(11, 18, 38, 0.22);
+  background: #E5E7EB;
+  color: #000000;
+  box-shadow: none;
 }
 
 .header-right {
@@ -140,21 +136,32 @@ button, input, select, textarea { font-family: inherit; }
 .logout-btn {
   width: 42px;
   height: 42px;
-  border-radius: 50%;
+  border-radius: 8px;
   background: #FFFFFF;
   border: 1px solid var(--border-soft);
-  display: grid;
+  display: inline-grid;
   place-items: center;
   color: var(--navy);
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(11, 18, 38, 0.06);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.logout-btn.logout-text-btn {
+  width: auto;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .logout-btn:hover {
-  background: var(--navy);
-  color: #FFFFFF;
-  transform: translateY(-1px);
+  background: #E5E7EB;
+  color: #000000;
 }
 
 /* =====================================================================
@@ -211,7 +218,7 @@ button, input, select, textarea { font-family: inherit; }
    ===================================================================== */
 .glass-card {
   background: var(--card-bg);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(45, 130, 238, 0.55);
   border-radius: var(--radius-card);
   padding: 22px;
   box-shadow: var(--shadow-card);
@@ -365,7 +372,7 @@ button, input, select, textarea { font-family: inherit; }
 .cat-icon {
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #EFF5FF;
   color: var(--b6);
   display: grid;
@@ -377,7 +384,7 @@ button, input, select, textarea { font-family: inherit; }
 .cat-track {
   position: relative;
   height: 36px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: repeating-linear-gradient(
     -45deg,
     #E6EEFC,
@@ -392,7 +399,7 @@ button, input, select, textarea { font-family: inherit; }
 
 .cat-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 8px;
   background: linear-gradient(90deg, var(--b3), var(--b7));
   display: flex;
   align-items: center;
@@ -409,7 +416,7 @@ button, input, select, textarea { font-family: inherit; }
   background: #FFFFFF;
   color: var(--navy);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 11px;
   font-weight: 700;
 }
@@ -540,7 +547,7 @@ button, input, select, textarea { font-family: inherit; }
   gap: 12px;
   padding: 12px 14px;
   background: #F6F9FF;
-  border-radius: 14px;
+  border-radius: 8px;
   margin-bottom: 10px;
 }
 
@@ -575,7 +582,7 @@ button, input, select, textarea { font-family: inherit; }
 .form-control {
   width: 100%;
   padding: 10px 13px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid #D8E2F2;
   background: #F8FAFF;
   font-size: 13.5px;
@@ -596,7 +603,7 @@ button, input, select, textarea { font-family: inherit; }
   justify-content: center;
   gap: 7px;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: none;
   font-size: 13.5px;
   font-weight: 600;
@@ -640,7 +647,7 @@ button, input, select, textarea { font-family: inherit; }
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -684,7 +691,7 @@ td {
 .qr-card img.qr-img {
   width: 155px;
   height: 155px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--border-soft);
   padding: 6px;
   background: #FFFFFF;
@@ -718,7 +725,7 @@ td {
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
-  border-radius: 14px;
+  border-radius: 8px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
   font-size: 12.5px;
@@ -736,7 +743,7 @@ td {
 .recent-video-card {
   background: #F6F9FF;
   border: 1px solid rgba(77, 82, 244, 0.12);
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -754,7 +761,7 @@ td {
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
   border: 1px solid #CBD5E1;
@@ -784,7 +791,7 @@ td {
   background: var(--navy);
   color: #FFFFFF;
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   border-left: 4px solid var(--b1);
   box-shadow: 0 12px 30px rgba(11, 18, 38, 0.25);
   font-size: 13.5px;
@@ -833,14 +840,15 @@ body.dark-theme .period-toggle {
 
 body.dark-theme .nav-pill-btn:hover,
 body.dark-theme .period-btn:hover {
-  background: rgba(56, 114, 240, 0.16);
+  background: rgba(148, 163, 184, 0.14);
   color: #FFFFFF;
 }
 
 body.dark-theme .nav-pill-btn.active,
 body.dark-theme .period-btn.active {
-  background: linear-gradient(135deg, var(--b4), var(--b7));
+  background: rgba(148, 163, 184, 0.24);
   color: #FFFFFF;
+  box-shadow: none;
 }
 
 body.dark-theme .logout-btn {
@@ -1000,7 +1008,7 @@ body.dark-theme .recent-video-card.is-disabled {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   background: linear-gradient(135deg, rgba(14, 179, 232, 0.18), rgba(77, 82, 244, 0.25));
   border: 1px solid rgba(56, 114, 240, 0.22);
@@ -1072,7 +1080,7 @@ body.dark-theme .recent-video-card.is-disabled {
 .video-modal-frame-wrap {
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   background: #020617;
   border: 1px solid rgba(148, 163, 184, 0.22);
