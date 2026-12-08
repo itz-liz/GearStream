@@ -1,0 +1,18 @@
+{
+  "name": "GearStream",
+  "short_name": "GearStream",
+  "description": "Plataforma PWA de capacitación en video con acceso privado por código QR para empresas.",
+  "start_url": "/pwa.html",
+  "display": "standalone",
+  "background_color": "#F5F8FF",
+  "theme_color": "#2D82EE",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/logo_gearstream.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
