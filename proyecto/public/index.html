@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión • GearStream</title>
+  <link rel="icon" href="/icons/tuerca-qr.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="/css/panel-theme.css" />
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      padding: 32px;
+    }
+    .login-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .login-head h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .login-head p {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #F1F5FF;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <main class="glass-card login-card">
+    <div class="login-head">
+      <div class="brand-icon" style="background:#0B1226; padding:4px;">
+        <img src="/icons/tuerca-qr.jpg" alt="GearStream" style="width:100%; height:100%; border-radius:9px; object-fit:cover;" />
+      </div>
+      <div>
+        <h1>GearStream Panel</h1>
+        <p id="dbBadgeText">Conectando a MongoDB Atlas...</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+      <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Registrar Gerente</button>
+    </div>
+
+    <!-- INICIAR SESIÓN -->
+    <form id="adminLoginForm">
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" name="correo" class="form-control" placeholder="usuario@empresa.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input type="password" name="contraseña" class="form-control" placeholder="Ingresa tu contraseña" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+        <span class="material-symbols-outlined">login</span>
+        <span>Entrar al Panel</span>
+      </button>
+    </form>
+
+    <!-- CAMBIO FORZADO DE CONTRASEÑA EN PRIMER INICIO DE SESIÓN -->
+    <form id="forceChangePasswordForm" style="display:none;">
+      <div class="drive-banner" style="margin-bottom:14px;">
+        <span class="material-symbols-outlined">lock_reset</span>
+        <span id="forceChangeSubtitle">Por seguridad, debes crear tu propia contraseña antes de continuar.</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nueva contraseña</label>
+        <input type="password" name="nueva_contraseña" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmar nueva contraseña</label>
+        <input type="password" name="confirmar_contraseña" class="form-control" placeholder="Repite tu nueva contraseña" minlength="6" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+        <span class="material-symbols-outlined">verified_user</span>
+        <span>Guardar contraseña y continuar</span>
+      </button>
+    </form>
+
+    <!-- REGISTRAR GERENTE DE ÁREA Y EMPRESA EN MONGODB -->
+    <form id="gerenteRegisterForm" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Empresa que contrata</label>
+        <input type="text" name="empresa_nombre" class="form-control" placeholder="Ej. Industrias GearStream S.A." required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre del Gerente de Área</label>
+        <input type="text" name="nombre" class="form-control" placeholder="Ej. Roberto Castellanos" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" name="correo" class="form-control" placeholder="gerente@empresa.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input type="password" name="contraseña" class="form-control" placeholder="Mínimo 6 caracteres" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Área asignada</label>
+        <input type="text" name="area" class="form-control" value="Operaciones y Planta" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+        <span class="material-symbols-outlined">person_add</span>
+        <span>Registrar Gerente en MongoDB</span>
+      </button>
+    </form>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    let pendingAuthUser = null;
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('adminLoginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('gerenteRegisterForm').style.display = tab === 'register' ? 'block' : 'none';
+      document.getElementById('forceChangePasswordForm').style.display = 'none';
+    }
+
+    function redirectByRole(user) {
+      localStorage.setItem('atlas_active_user_id', user._id);
+      if (user.rol === 'gerente_area') {
+        window.location.href = '/gerente.html';
+        return;
+      }
+      if (user.rol === 'rh') {
+        window.location.href = '/rh.html';
+        return;
+      }
+      showToast('Contraseña actualizada. Tu rol (' + user.rol + ') accede desde la app de capacitaciones QR.');
+      document.querySelector('.auth-tabs').style.display = 'flex';
+      switchAuthTab('login');
+      document.getElementById('adminLoginForm').reset();
+    }
+
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((h) => {
+        document.getElementById('dbBadgeText').textContent = h.mongodb_connected
+          ? 'Conectado a MongoDB Atlas'
+          : 'Modo local (Express API)';
+      })
+      .catch(() => {});
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          correo: f.correo.value.trim(),
+          contraseña: f.contraseña.value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Credenciales incorrectas');
+        return;
+      }
+
+      if (data.debe_cambiar_password) {
+        pendingAuthUser = data.usuario;
+        document.querySelector('.auth-tabs').style.display = 'none';
+        document.getElementById('adminLoginForm').style.display = 'none';
+        document.getElementById('gerenteRegisterForm').style.display = 'none';
+        document.getElementById('forceChangeSubtitle').textContent =
+          `Hola ${data.usuario.nombre}, por seguridad crea tu contraseña personal antes de entrar.`;
+        document.getElementById('forceChangePasswordForm').style.display = 'block';
+        return;
+      }
+
+      redirectByRole(data.usuario);
+    });
+
+    document.getElementById('forceChangePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendingAuthUser) return;
+      const f = e.target;
+      const nueva = f.nueva_contraseña.value;
+      const confirmar = f.confirmar_contraseña.value;
+
+      if (nueva.length < 6) {
+        showToast('La contraseña debe tener al menos 6 caracteres');
+        return;
+      }
+      if (nueva !== confirmar) {
+        showToast('Las contraseñas no coinciden');
+        return;
+      }
+
+      const res = await fetch('/api/auth/cambiar-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usuario_id: pendingAuthUser._id,
+          nueva_contraseña: nueva,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'No se pudo actualizar la contraseña');
+        return;
+      }
+
+      pendingAuthUser = null;
+      f.reset();
+      showToast('Contraseña personal guardada');
+      redirectByRole(data.usuario);
+    });
+
+    document.getElementById('gerenteRegisterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+
+      // 1. Crear o registrar empresa en colección empresas
+      const empRes = await fetch('/api/empresas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: f.empresa_nombre.value,
+          correo: f.correo.value,
+        }),
+      });
+      const empresa = await empRes.json();
+      if (!empRes.ok) {
+        showToast(empresa.error || 'Error al registrar empresa');
+        return;
+      }
+
+      // 2. Registrar Gerente de Área en colección usuarios
+      const userRes = await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          empresa_id: empresa._id,
+          nombre: f.nombre.value,
+          correo: f.correo.value,
+          contraseña: f.contraseña.value,
+          puesto: 'Gerente de Área',
+          area: f.area.value,
+          rol: 'gerente_area',
+        }),
+      });
+      const user = await userRes.json();
+      if (!userRes.ok) {
+        showToast(user.error || 'Error al registrar gerente');
+        return;
+      }
+
+      localStorage.setItem('atlas_active_user_id', user._id);
+      window.location.href = '/gerente.html';
+    });
+  </script>
+</body>
+</html>

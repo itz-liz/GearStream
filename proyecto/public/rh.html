@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursos Humanos • Panel de Capacitación</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="/css/panel-theme.css" />
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    <!-- MENÚ SUPERIOR ÚNICO PARA RH -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-icon">
+          <span class="material-symbols-outlined">qr_code_2</span>
+        </div>
+        <div>
+          <div class="brand-name" id="headerCompanyName">Cargando empresa...</div>
+          <div class="brand-role" id="headerUserRole">Recursos Humanos (RH)</div>
+        </div>
+      </div>
+
+      <nav class="top-pill-nav" id="topPillNav"></nav>
+
+      <div class="header-right">
+        <button type="button" class="logout-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Cambiar modo claro/oscuro">
+          <span class="material-symbols-outlined" id="themeToggleIcon">light_mode</span>
+        </button>
+        <button type="button" class="logout-btn" onclick="logoutSession()" title="Cerrar sesión y salir">
+          <span class="material-symbols-outlined">logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. ACTIVIDAD SEMANAL Y PROGRESO -->
+    <section id="view-rh-dashboard" class="admin-view active">
+      <div class="page-head">
+        <div>
+          <h1>Actividad de Capacitación</h1>
+          <p>Monitoreo semanal en tiempo real de los videos vistos por los operadores.</p>
+        </div>
+        <div class="period-toggle">
+          <button type="button" class="period-btn active" onclick="setPeriodFilter('week', this)">Semana</button>
+          <button type="button" class="period-btn" onclick="setPeriodFilter('month', this)">Mes</button>
+          <button type="button" class="period-btn" onclick="setPeriodFilter('all', this)">Todo</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <div class="kpi-title">Videos vistos (semana)</div>
+          <div class="kpi-bottom">
+            <div>
+              <div class="kpi-num" id="kpiTotalViews">0</div>
+              <div class="kpi-sub">en tiempo real</div>
+            </div>
+            <div class="mini-bars">
+              <span class="mini-bar" style="height:26px;"></span>
+              <span class="mini-bar" style="height:36px; background:var(--b7);"></span>
+              <span class="mini-bar" style="height:22px; background:var(--navy);"></span>
+              <span class="mini-bar striped" style="height:32px;"></span>
+              <span class="mini-bar muted"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-title">Videos en Drive</div>
+          <div class="kpi-bottom">
+            <div>
+              <div class="kpi-num" id="kpiTotalVideos">0</div>
+              <div class="kpi-sub">almacenados en nube</div>
+            </div>
+            <div class="dot-matrix" id="dotMatrix"></div>
+          </div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-title">Tasa de completado</div>
+          <div class="kpi-bottom">
+            <div>
+              <div class="kpi-num" id="kpiCompletionRate">0%</div>
+              <div class="kpi-sub" id="kpiCompletedCount">0 completados</div>
+            </div>
+            <div class="stripe-meter" id="stripeMeter"></div>
+          </div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-title">Códigos QR activos</div>
+          <div class="kpi-bottom">
+            <div>
+              <div class="kpi-num" id="kpiTotalQrs">0</div>
+              <div class="kpi-sub" id="kpiTotalScans">0 escaneos</div>
+            </div>
+            <div class="mini-bars">
+              <span class="mini-bar" style="height:20px; background:var(--b1);"></span>
+              <span class="mini-bar" style="height:38px; background:var(--b5);"></span>
+              <span class="mini-bar" style="height:28px; background:var(--b7);"></span>
+              <span class="mini-bar striped" style="height:24px;"></span>
+              <span class="mini-bar muted"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mid-grid">
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2>Avance por categoría</h2>
+              <p>Basado en las visualizaciones recientes desde QR.</p>
+            </div>
+          </div>
+          <div class="cat-list" id="categoryProgressList"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2>Actividad semanal de videos vistos</h2>
+              <p>Conteo diario de reproducciones registradas en MongoDB.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadRhData()">
+              <span class="material-symbols-outlined">refresh</span>
+              <span>Actualizar</span>
+            </button>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><i class="legend-pill" style="background:var(--navy);"></i> Total vistos</span>
+            <span class="legend-item"><i class="legend-pill" style="background:var(--b4);"></i> Completados</span>
+            <span class="legend-item"><i class="legend-pill" style="background:repeating-linear-gradient(-45deg, var(--b1), var(--b1) 3px, #DCE9FF 3px, #DCE9FF 6px);"></i> En progreso</span>
+          </div>
+
+          <div class="weekly-chart-box">
+            <div class="chart-grid-lines" id="chartGridLines"></div>
+            <div class="weekly-bars-row" id="weeklyBarsRow"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2>Historial reciente</h2>
+              <p>Últimos videos vistos por empleados y becarios.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectTopTab('history')">Ver todo</button>
+          </div>
+          <div id="recentHistoryPreview"></div>
+        </div>
+
+        <div class="glass-card tip-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+          <div>
+            <span class="badge badge-blue">
+              <span class="material-symbols-outlined" style="font-size:15px;">cloud_upload</span>
+              <span>Almacenamiento Google Drive</span>
+            </span>
+            <h2 style="font-size:18px; font-weight:700; margin-top:12px; color:var(--navy);">
+              MongoDB ligero sin archivos pesados
+            </h2>
+            <p style="font-size:13.5px; color:var(--text-sub); margin-top:8px; line-height:1.6;">
+              Sube tus cápsulas de capacitación a tu carpeta compartida de Google Drive y registra aquí únicamente la URL del video para proteger la capacidad de tu base de datos MongoDB.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="selectTopTab('videos')">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span>Subir URL de Drive y Crear QR</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SUBIR VIDEO (GOOGLE DRIVE), VIDEOS RECIENTES Y DESHABILITAR -->
+    <section id="view-rh-videos" class="admin-view">
+      <div class="page-head">
+        <div>
+          <h1>Subir Videos vía Google Drive</h1>
+          <p>Registra el enlace de Google Drive del video, revisa los recientes y habilita o deshabilita el acceso.</p>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="glass-card">
+          <div class="drive-banner">
+            <span class="material-symbols-outlined">folder_open</span>
+            <span><strong>Optimizado para MongoDB:</strong> El video vive en tu carpeta de Google Drive; aquí solo guardamos la URL.</span>
+          </div>
+
+          <form id="uploadDriveVideoForm">
+            <div class="form-group">
+              <label class="form-label">Título del video de capacitación</label>
+              <input type="text" name="titulo" class="form-control" placeholder="Ej. Ajuste Seguro de Torno CNC" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">URL del video en Google Drive *</label>
+              <input type="url" name="drive_url" class="form-control mono" placeholder="https://drive.google.com/file/d/.../view" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">URL de la carpeta de Drive (opcional)</label>
+              <input type="url" name="drive_folder_url" class="form-control mono" placeholder="https://drive.google.com/drive/folders/..." />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Máquina o Área</label>
+              <input type="text" name="maquina_area" class="form-control" placeholder="Ej. Torno CNC Mazak #04" required />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-group">
+                <label class="form-label">Categoría</label>
+                <input type="text" name="categoria" class="form-control" value="Maquinaria CNC" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Duración (seg)</label>
+                <input type="number" name="duracion_segundos" class="form-control" value="210" min="60" max="360" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Descripción breve</label>
+              <textarea name="descripcion" rows="2" class="form-control" placeholder="Resumen del proceso..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Pasos clave (uno por línea)</label>
+              <textarea name="pasos_clave" rows="3" class="form-control" placeholder="Verificar EPP&#10;Validar paro de emergencia"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              <span class="material-symbols-outlined">save</span>
+              <span>Guardar Video en MongoDB</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2>Videos recientes y subidos</h2>
+              <p>Vista rápida del catálogo en Drive; puedes deshabilitar o habilitar al instante.</p>
+            </div>
+          </div>
+          <div class="recent-videos-grid" id="rhRecentVideosGrid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Video / Máquina</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th>Drive</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="rhVideosTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GENERAR CÓDIGOS QR -->
+    <section id="view-rh-qrs" class="admin-view">
+      <div class="page-head">
+        <div>
+          <h1>Generador de Códigos QR</h1>
+          <p>Crea etiquetas QR por cada video para colocarlas en máquinas y estaciones.</p>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="glass-card">
+          <h2 style="font-size:17px; margin-bottom:14px;">Crear nuevo Código QR</h2>
+          <form id="generateQrForm">
+            <div class="form-group">
+              <label class="form-label">Video vinculado</label>
+              <select name="video_id" id="qrVideoSelect" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ubicación física / Máquina</label>
+              <input type="text" name="etiqueta_ubicacion" class="form-control" placeholder="Ej. Prensa #05 - Tablero" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Área</label>
+              <input type="text" name="area" class="form-control" placeholder="Ej. Nave B" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Código personalizado (opcional)</label>
+              <input type="text" name="codigo" class="form-control mono" placeholder="Ej. QR-PRENSA-05" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              <span class="material-symbols-outlined">qr_code_2</span>
+              <span>Generar Código QR</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="qr-grid" id="rhQrGrid"></div>
+      </div>
+    </section>
+
+    <!-- 4. HISTORIAL COMPLETO -->
+    <section id="view-rh-history" class="admin-view">
+      <div class="page-head">
+        <div>
+          <h1>Historial Completo de Visualizaciones</h1>
+          <p>Registro detallado de la colección <span class="mono">historial_videos_vistos</span>.</p>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Video</th>
+                <th>Progreso</th>
+                <th>Dispositivo</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="fullHistoryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PERFILES DE USUARIO (SOLO SI EL GERENTE AUTORIZÓ A RH) -->
+    <section id="view-rh-profiles" class="admin-view">
+      <div class="page-head">
+        <div>
+          <h1>Eliminación de Perfiles (Autorizado por Gerente)</h1>
+          <p>Tu perfil de Recursos Humanos cuenta con permiso para dar de baja perfiles de usuario.</p>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre / Empresa</th>
+                <th>Área</th>
+                <th>Rol</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="rhProfilesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="videoPreviewModal" class="video-modal-backdrop">
+    <div class="glass-card video-modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2 id="videoPreviewTitle" style="font-size:17px; margin:0;">Vista Previa de Video</h2>
+          <p id="videoPreviewMeta" style="font-size:12.5px; color:var(--text-sub); margin-top:2px;"></p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a id="videoPreviewDriveLink" href="#" target="_blank" class="btn btn-outline btn-sm">
+            <span class="material-symbols-outlined">open_in_new</span>
+            <span>Abrir en Drive</span>
+          </a>
+          <button type="button" onclick="closeVideoPreview()" class="btn btn-outline btn-sm" aria-label="Cerrar">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+      <div id="videoPreviewContainer" class="video-modal-frame-wrap"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/rh.js"></script>
+</body>
+</html>
