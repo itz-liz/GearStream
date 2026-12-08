@@ -7,7 +7,7 @@ const empresaSchema = new mongoose.Schema(
     correo: { type: String, trim: true, lowercase: true, default: '' },
     telefono: { type: String, trim: true, default: '' },
     industria: { type: String, trim: true, default: 'Manufactura' },
-    plan: { type: String, enum: ['basico', 'pro', 'enterprise'], default: 'pro' },
+    plan: { type: String, enum: ['1 Mes', '1 Año', '2 Años'], default: '1 Mes' },
     estado: { type: Boolean, default: true },
   },
   {

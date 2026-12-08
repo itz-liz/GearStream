@@ -245,11 +245,13 @@
           </p>
           <div class="field-group">
             <label for="newPasswordInput" class="field-label">Nueva contraseña</label>
-            <input id="newPasswordInput" type="password" class="field-input" placeholder="Mínimo 6 caracteres" minlength="6" required />
+            <input id="newPasswordInput" type="password" class="field-input" placeholder="Mínimo 6 caracteres"
+              minlength="6" required />
           </div>
           <div class="field-group">
             <label for="confirmPasswordInput" class="field-label">Confirmar contraseña</label>
-            <input id="confirmPasswordInput" type="password" class="field-input" placeholder="Repite tu contraseña" minlength="6" required />
+            <input id="confirmPasswordInput" type="password" class="field-input" placeholder="Repite tu contraseña"
+              minlength="6" required />
           </div>
           <div id="forceChangeStatus" class="login-status" role="alert"></div>
           <button type="submit" class="dj-btn">Guardar contraseña y entrar</button>
@@ -260,6 +262,7 @@
     <div class="login-visual" aria-hidden="true"></div>
   </main>
 
+  <script src="/js/session.js"></script>
   <script>
     const passwordInput = document.getElementById('loginPassword');
     const togglePasswordBtn = document.getElementById('togglePasswordBtn');
@@ -280,22 +283,20 @@
     }
 
     function redirectAuthenticatedUser(user) {
-      localStorage.setItem('atlas_active_user_id', user._id);
+      saveGearSession(user);
+      if (user.rol === 'admin_sistema') {
+        window.location.href = '/gen.html';
+        return;
+      }
       const customRedirect = getSafeRedirectUrl();
       if (customRedirect) {
         window.location.href = customRedirect;
         return;
       }
-      if (user.rol === 'gerente_area') {
-        window.location.href = '/gerente.html';
-      } else if (user.rol === 'rh') {
-        window.location.href = '/rh.html';
-      } else if (user.rol === 'admin_rrhh') {
-        window.location.href = '/admin.html';
-      } else {
-        window.location.href = '/pwa.html';
-      }
+      window.location.href = getDashboardByRole(user.rol);
     }
+
+    resumeActiveSessionIfValid(getSafeRedirectUrl());
 
     togglePasswordBtn.addEventListener('click', () => {
       const isHidden = passwordInput.type === 'password';

@@ -5,7 +5,9 @@ const usuarioSchema = new mongoose.Schema(
     empresa_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Empresa',
-      required: true,
+      required: function () {
+        return this.rol !== 'admin_sistema';
+      },
     },
     nombre: { type: String, required: true, trim: true },
     correo: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -13,7 +15,7 @@ const usuarioSchema = new mongoose.Schema(
     debe_cambiar_password: { type: Boolean, default: false },
     rol: {
       type: String,
-      enum: ['empleado', 'becario', 'rh', 'gerente_area'],
+      enum: ['empleado', 'becario', 'rh', 'gerente_area', 'admin_sistema'],
       default: 'empleado',
     },
     puesto: { type: String, trim: true, default: 'Empleado' },

@@ -10,10 +10,13 @@ const mobileState = {
   currentQr: null,
   html5Qr: null,
   isScanning: false,
+  torchOn: false,
+  facingMode: 'environment',
+  cameras: [],
 };
 
 function redirectToVercelLogin(qrCode = '') {
-  localStorage.removeItem('atlas_active_user_id');
+  clearGearSession();
   const redirectTarget = qrCode
     ? `${VERCEL_APP_URL}/pwa.html?qr=${encodeURIComponent(qrCode)}`
     : `${VERCEL_APP_URL}/pwa.html`;
@@ -22,7 +25,7 @@ function redirectToVercelLogin(qrCode = '') {
 
 function logoutMobile() {
   stopQrScanner();
-  localStorage.removeItem('atlas_active_user_id');
+  clearGearSession();
   window.location.replace(VERCEL_LOGIN_URL);
 }
 
@@ -61,7 +64,7 @@ function extractQrCode(rawText) {
       const last = parts[parts.length - 1];
       if (last && !last.endsWith('.html')) return decodeURIComponent(last).trim().toUpperCase();
     }
-  } catch (_) {}
+  } catch (_) { }
   return txt.toUpperCase();
 }
 
@@ -81,14 +84,14 @@ function parseDriveVideo(rawUrl) {
 }
 
 async function initMobileApp() {
-  const savedId = localStorage.getItem('atlas_active_user_id');
   const params = new URLSearchParams(window.location.search);
   const initialQr = extractQrCode(params.get('qr') || '');
 
-  if (!savedId) {
+  if (!isGearSessionActive()) {
     redirectToVercelLogin(initialQr);
     return;
   }
+  const savedId = localStorage.getItem('atlas_active_user_id');
 
   try {
     const [usersRes, videosRes, histRes] = await Promise.all([
@@ -101,6 +104,10 @@ async function initMobileApp() {
     const user = usuarios.find((u) => u._id === savedId && u.estado !== false);
     if (!user) {
       redirectToVercelLogin(initialQr);
+      return;
+    }
+    if (user.rol === 'admin_sistema') {
+      window.location.replace('/gen.html');
       return;
     }
 
@@ -143,26 +150,26 @@ function renderMobileVideos() {
   container.innerHTML = mobileState.videos
     .map((v) => {
       const info = parseDriveVideo(v.drive_url || v.url_video);
-      const thumbImg = info.thumbUrl
-        ? `<img src="${info.thumbUrl}" alt="${v.titulo}" class="video-preview-thumb" onerror="this.style.display='none'" />`
-        : '';
       const mins = Math.floor((v.duracion || 180) / 60);
+      let mediaHtml = '';
+      if (info.isDrive) {
+        mediaHtml = `<iframe src="${info.embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen loading="lazy" title="${v.titulo}"></iframe>`;
+      } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(info.directUrl)) {
+        mediaHtml = `<video src="${info.directUrl}" controls playsinline preload="metadata"></video>`;
+      } else {
+        mediaHtml = `<iframe src="${info.embedUrl}" allow="fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen loading="lazy" title="${v.titulo}"></iframe>`;
+      }
       return `
       <div class="video-item-card">
-        <div class="video-preview-box" onclick="playVideoById('${v._id}')" title="Ver capacitación">
-          ${thumbImg}
-          <div class="video-preview-overlay">
-            <div class="video-preview-play">
-              <span class="material-symbols-outlined">play_arrow</span>
-            </div>
-          </div>
+        <div class="video-preview-box">
+          ${mediaHtml}
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="min-width:0;">
             <div style="font-weight:700; font-size:14px; color:var(--navy);">${v.titulo}</div>
             <div style="font-size:12px; color:var(--muted); margin-top:2px;">${v.maquina_area || ''} • ${mins} min</div>
           </div>
-          <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:12.5px;" onclick="playVideoById('${v._id}')">
+          <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:12.5px; flex-shrink:0;" onclick="playVideoById('${v._id}')">
             <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span>
             <span>Ver</span>
           </button>
@@ -236,19 +243,21 @@ async function openVideoInPlayer(video, qrId) {
   switchView('player');
 
   const mins = Math.floor((video.duracion || 180) / 60);
-  document.getElementById('playerAreaBadge').textContent = video.maquina_area || video.categoria || 'Capacitación';
+  const badgeEl = document.getElementById('playerAreaBadge');
+  if (badgeEl) badgeEl.textContent = video.maquina_area || video.categoria || 'Capacitación';
   document.getElementById('playerDuration').textContent = `${mins} min`;
   document.getElementById('playerTitle').textContent = video.titulo || 'Video de capacitación';
   document.getElementById('playerDesc').textContent = video.descripcion || '';
 
   const info = parseDriveVideo(video.drive_url || video.url_video);
   const frameWrap = document.getElementById('playerFrameWrap');
+  frameWrap.classList.remove('is-empty');
   if (info.isDrive) {
-    frameWrap.innerHTML = `<iframe src="${info.embedUrl}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    frameWrap.innerHTML = `<iframe src="${info.embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
   } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(info.directUrl)) {
     frameWrap.innerHTML = `<video src="${info.directUrl}" controls autoplay playsinline></video>`;
   } else {
-    frameWrap.innerHTML = `<iframe src="${info.embedUrl}" allowfullscreen></iframe>`;
+    frameWrap.innerHTML = `<iframe src="${info.embedUrl}" allow="fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
   }
 
   document.getElementById('playerDriveBtn').href = info.directUrl || '#';
@@ -275,7 +284,104 @@ async function logWatchProgress(videoId, qrId, progreso) {
         dispositivo: 'PWA Móvil',
       }),
     });
-  } catch (_) {}
+  } catch (_) { }
+}
+
+async function toggleQrTorch() {
+  if (!mobileState.html5Qr || !mobileState.isScanning) return;
+  const nextTorch = !mobileState.torchOn;
+  try {
+    await mobileState.html5Qr.applyVideoConstraints({
+      advanced: [{ torch: nextTorch }],
+    });
+    mobileState.torchOn = nextTorch;
+    const icon = document.getElementById('qrTorchIcon');
+    if (icon) icon.textContent = nextTorch ? 'flash_on' : 'flash_off';
+  } catch {
+    showToast('La linterna no está disponible en este dispositivo.');
+  }
+}
+
+function getQrScanConfig() {
+  return {
+    fps: 10,
+    qrbox: (viewfinderWidth, viewfinderHeight) => {
+      const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+      const size = Math.max(150, Math.floor(minEdge * 0.85));
+      return { width: size, height: size };
+    },
+  };
+}
+
+async function refreshCameraAvailability() {
+  const switchBtn = document.getElementById('qrSwitchCamBtn');
+  try {
+    const cameras = await Html5Qrcode.getCameras();
+    mobileState.cameras = Array.isArray(cameras) ? cameras : [];
+  } catch {
+    mobileState.cameras = [];
+  }
+  if (switchBtn) {
+    const hasMultiple = mobileState.cameras.length >= 2;
+    switchBtn.classList.toggle('is-unavailable', !hasMultiple);
+    switchBtn.title = hasMultiple ? 'Cambiar cámara frontal/trasera' : 'Cámara secundaria no disponible';
+  }
+}
+
+async function startCameraWithFacing(facingMode, scanConfig, onSuccess) {
+  try {
+    await mobileState.html5Qr.start({ facingMode }, scanConfig, onSuccess, () => { });
+    return true;
+  } catch (_) {
+    const cameras = mobileState.cameras.length ? mobileState.cameras : await Html5Qrcode.getCameras();
+    if (!cameras || !cameras.length) throw new Error('Sin cámara');
+    mobileState.cameras = cameras;
+    const isFront = facingMode === 'user';
+    const matched = isFront
+      ? cameras.find((c) => /front|user|frontal|selfie|face/i.test(c.label))
+      : cameras.find((c) => /back|rear|trasera|environment/i.test(c.label));
+    if (!matched && cameras.length < 2 && isFront) {
+      throw new Error('NO_SECONDARY_CAMERA');
+    }
+    const chosen = matched || (isFront ? cameras[0] : cameras[cameras.length - 1]);
+    await mobileState.html5Qr.start(chosen.id, scanConfig, onSuccess, () => { });
+    return true;
+  }
+}
+
+async function switchQrCamera() {
+  if (!mobileState.isScanning || !mobileState.html5Qr) return;
+  const nextMode = mobileState.facingMode === 'environment' ? 'user' : 'environment';
+
+  await refreshCameraAvailability();
+  if (mobileState.cameras.length < 2) {
+    showToast(nextMode === 'user' ? 'Cámara frontal no disponible' : 'Cámara trasera no disponible');
+    return;
+  }
+
+  const scanConfig = getQrScanConfig();
+  const onSuccess = async (decodedText) => {
+    await stopQrScanner();
+    await resolveAndPlayQr(decodedText);
+  };
+
+  try {
+    await mobileState.html5Qr.stop();
+    await mobileState.html5Qr.clear();
+    await startCameraWithFacing(nextMode, scanConfig, onSuccess);
+    mobileState.facingMode = nextMode;
+    mobileState.torchOn = false;
+    const torchIcon = document.getElementById('qrTorchIcon');
+    if (torchIcon) torchIcon.textContent = 'flash_off';
+    showToast(nextMode === 'user' ? 'Cámara frontal activa' : 'Cámara trasera activa');
+  } catch {
+    showToast('No disponible');
+    try {
+      await startCameraWithFacing(mobileState.facingMode, scanConfig, onSuccess);
+    } catch {
+      await stopQrScanner();
+    }
+  }
 }
 
 async function startQrScanner() {
@@ -287,9 +393,17 @@ async function startQrScanner() {
 
   const startBtn = document.getElementById('startScanBtn');
   const stopBtn = document.getElementById('stopScanBtn');
-  document.getElementById('qrReader').innerHTML = '';
-  const boxSize = Math.min(240, Math.max(180, Math.floor(window.innerWidth * 0.58)));
-  const scanConfig = { fps: 10, qrbox: { width: boxSize, height: boxSize }, aspectRatio: 1.0 };
+  const overlayEl = document.getElementById('qrFullscreenOverlay');
+  const qrReaderEl = document.getElementById('qrReader');
+
+  qrReaderEl.innerHTML = '';
+  if (overlayEl) {
+    overlayEl.classList.add('active');
+    overlayEl.setAttribute('aria-hidden', 'false');
+  }
+  document.body.style.overflow = 'hidden';
+
+  const scanConfig = getQrScanConfig();
   const onSuccess = async (decodedText) => {
     await stopQrScanner();
     await resolveAndPlayQr(decodedText);
@@ -297,34 +411,46 @@ async function startQrScanner() {
 
   try {
     mobileState.html5Qr = new Html5Qrcode('qrReader');
-    try {
-      await mobileState.html5Qr.start({ facingMode: 'environment' }, scanConfig, onSuccess, () => {});
-    } catch (_) {
-      const cameras = await Html5Qrcode.getCameras();
-      if (!cameras || !cameras.length) throw new Error('Sin cámara');
-      const backCam =
-        cameras.find((c) => /back|rear|trasera|environment/i.test(c.label)) ||
-        cameras[cameras.length - 1];
-      await mobileState.html5Qr.start(backCam.id, scanConfig, onSuccess, () => {});
-    }
+    mobileState.facingMode = 'environment';
+    await startCameraWithFacing('environment', scanConfig, onSuccess);
     mobileState.isScanning = true;
-    startBtn.style.display = 'none';
-    stopBtn.style.display = 'inline-flex';
+    mobileState.torchOn = false;
+    const torchIcon = document.getElementById('qrTorchIcon');
+    if (torchIcon) torchIcon.textContent = 'flash_off';
+    if (startBtn) startBtn.style.display = 'none';
+    if (stopBtn) stopBtn.style.display = 'inline-flex';
+    await refreshCameraAvailability();
   } catch {
-    showToast('Permite el acceso a la cámara en tu dispositivo (iOS/Android) para escanear.');
+    if (overlayEl) {
+      overlayEl.classList.remove('active');
+      overlayEl.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.overflow = '';
+    showToast('Cámara no disponible o sin permisos en tu dispositivo.');
   }
 }
 
 async function stopQrScanner() {
   const startBtn = document.getElementById('startScanBtn');
   const stopBtn = document.getElementById('stopScanBtn');
+  const overlayEl = document.getElementById('qrFullscreenOverlay');
+  const qrReaderEl = document.getElementById('qrReader');
   if (mobileState.html5Qr && mobileState.isScanning) {
     try {
       await mobileState.html5Qr.stop();
       await mobileState.html5Qr.clear();
-    } catch (_) {}
+    } catch (_) { }
   }
   mobileState.isScanning = false;
+  mobileState.torchOn = false;
+  const torchIcon = document.getElementById('qrTorchIcon');
+  if (torchIcon) torchIcon.textContent = 'flash_off';
+  if (qrReaderEl) qrReaderEl.innerHTML = '';
+  if (overlayEl) {
+    overlayEl.classList.remove('active');
+    overlayEl.setAttribute('aria-hidden', 'true');
+  }
+  document.body.style.overflow = '';
   if (startBtn) startBtn.style.display = 'inline-flex';
   if (stopBtn) stopBtn.style.display = 'none';
 }

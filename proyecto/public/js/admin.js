@@ -31,6 +31,7 @@ function switchAdminSection(sec) {
 }
 
 async function loadAllAdminData() {
+  if (!enforceDashboardSession()) return;
   const [healthRes, videosRes, qrsRes, usersRes, compRes, histRes] = await Promise.all([
     fetch('/api/health'),
     fetch('/api/videos'),
@@ -44,6 +45,13 @@ async function loadAllAdminData() {
   adminState.videos = await videosRes.json();
   adminState.qrs = await qrsRes.json();
   adminState.usuarios = await usersRes.json();
+
+  const savedId = localStorage.getItem('atlas_active_user_id');
+  const loggedUser = adminState.usuarios.find((u) => u._id === savedId);
+  if (loggedUser?.rol === 'admin_sistema') {
+    window.location.replace('/gen.html');
+    return;
+  }
   adminState.empresas = await compRes.json();
   adminState.historial = await histRes.json();
 

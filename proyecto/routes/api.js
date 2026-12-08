@@ -244,7 +244,7 @@ router.post('/empresas', async (req, res) => {
       correo: correo || '',
       telefono: telefono || '',
       industria: industria || 'Manufactura',
-      plan: plan || 'pro',
+      plan: plan || '1 Mes',
       estado: true,
     };
     demoStore.empresas.unshift(nueva);

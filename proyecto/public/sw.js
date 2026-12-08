@@ -1,6 +1,8 @@
-const CACHE_NAME = 'atlas-microlearning-v1';
+const CACHE_NAME = 'atlas-microlearning-v16';
 const ASSETS = [
   '/pwa.html',
+  '/js/session.js',
+  '/js/pwa.js',
   '/css/atlas-theme.css',
   '/manifest.json',
   '/icons/icon.svg'
@@ -23,10 +25,18 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('/api/')) {
+  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

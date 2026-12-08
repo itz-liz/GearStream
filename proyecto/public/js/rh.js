@@ -39,7 +39,7 @@ function showToast(msg) {
 }
 
 function logoutSession() {
-  localStorage.removeItem('atlas_active_user_id');
+  clearGearSession();
   window.location.href = '/';
 }
 
@@ -90,6 +90,7 @@ function setPeriodFilter(period, btn) {
 }
 
 async function loadRhData() {
+  if (!enforceDashboardSession()) return;
   try {
     const [videosRes, qrsRes, usersRes, compRes, histRes, statsRes] = await Promise.all([
       fetch('/api/videos?incluir_deshabilitados=true'),
@@ -108,6 +109,11 @@ async function loadRhData() {
     rhState.stats = await statsRes.json();
 
     const savedId = localStorage.getItem('atlas_active_user_id');
+    const loggedUser = rhState.usuarios.find((u) => u._id === savedId);
+    if (loggedUser?.rol === 'admin_sistema') {
+      window.location.replace('/gen.html');
+      return;
+    }
     rhState.activeUser =
       rhState.usuarios.find((u) => u._id === savedId && u.rol === 'rh') ||
       rhState.usuarios.find((u) => u.rol === 'rh') ||
