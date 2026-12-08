@@ -141,33 +141,56 @@ async function initMobileApp() {
   }
 }
 
+function activateInlineVideo(videoId) {
+  const video = mobileState.videos.find((v) => v._id === videoId);
+  if (!video) return;
+
+  if (mobileState.activeInlineCardId && mobileState.activeInlineCardId !== videoId) {
+    renderMobileVideos();
+  }
+
+  const box = document.getElementById(`catalog-preview-${videoId}`);
+  if (!box) return;
+
+  const info = parseDriveVideo(video.drive_url || video.url_video);
+  mobileState.activeInlineCardId = videoId;
+
+  if (info.isDrive) {
+    box.innerHTML = `<iframe src="${info.embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen title="${video.titulo}"></iframe>`;
+  } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(info.directUrl)) {
+    box.innerHTML = `<video src="${info.directUrl}" controls autoplay playsinline></video>`;
+  } else {
+    box.innerHTML = `<iframe src="${info.embedUrl}" allow="fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen title="${video.titulo}"></iframe>`;
+  }
+}
+
 function renderMobileVideos() {
   const container = document.getElementById('mobileVideosList');
   if (!mobileState.videos.length) {
     container.innerHTML = '<p style="font-size:13px; color:var(--muted);">No hay capacitaciones habilitadas para tu empresa aún.</p>';
     return;
   }
+  mobileState.activeInlineCardId = null;
   container.innerHTML = mobileState.videos
     .map((v) => {
       const info = parseDriveVideo(v.drive_url || v.url_video);
-      const mins = Math.floor((v.duracion || 180) / 60);
-      let mediaHtml = '';
-      if (info.isDrive) {
-        mediaHtml = `<iframe src="${info.embedUrl}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen loading="lazy" title="${v.titulo}"></iframe>`;
-      } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(info.directUrl)) {
-        mediaHtml = `<video src="${info.directUrl}" controls playsinline preload="metadata"></video>`;
-      } else {
-        mediaHtml = `<iframe src="${info.embedUrl}" allow="fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen mozallowfullscreen loading="lazy" title="${v.titulo}"></iframe>`;
-      }
+      const thumbImg = info.thumbUrl
+        ? `<img src="${info.thumbUrl}" alt="${v.titulo}" class="video-preview-thumb" loading="lazy" onerror="this.style.display='none'" />`
+        : '';
       return `
       <div class="video-item-card">
-        <div class="video-preview-box">
-          ${mediaHtml}
+        <div class="video-preview-box" id="catalog-preview-${v._id}" style="cursor:pointer;" onclick="activateInlineVideo('${v._id}')" title="Reproducir aquí">
+          ${thumbImg}
+          <div class="video-preview-overlay">
+            <div class="video-preview-play">
+              <span class="material-symbols-outlined">play_arrow</span>
+            </div>
+          </div>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="min-width:0;">
             <div style="font-weight:700; font-size:14px; color:var(--navy);">${v.titulo}</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${v.maquina_area || ''} • ${mins} min</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${v.maquina_area || ''}</div>
           </div>
           <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:12.5px; flex-shrink:0;" onclick="playVideoById('${v._id}')">
             <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span>
@@ -208,18 +231,27 @@ async function resolveAndPlayQr(rawCode) {
   if (!code) return;
 
   try {
-    const res = await fetch(`/api/codigos-qr/resolver/${encodeURIComponent(code)}`, {
+    const query = mobileState.companyId
+      ? `?empresa_id=${encodeURIComponent(mobileState.companyId)}`
+      : '';
+    const res = await fetch(`/api/codigos-qr/resolver/${encodeURIComponent(code)}${query}`, {
       headers: { Accept: 'application/json' },
     });
     const data = await res.json();
     if (!res.ok || !data.video) {
-      showToast(data.error || 'Código QR no encontrado o video deshabilitado');
+      showToast(data.error || 'El video no está disponible.');
       return;
     }
 
+    const qrCompany = String(data.qr?.empresa_id?._id || data.qr?.empresa_id || '');
     const videoCompany = String(data.video.empresa_id?._id || data.video.empresa_id || '');
-    if (mobileState.companyId && videoCompany && videoCompany !== mobileState.companyId) {
-      showToast('Este código QR pertenece a otra empresa.');
+    if (
+      !mobileState.companyId ||
+      !videoCompany ||
+      videoCompany !== mobileState.companyId ||
+      (qrCompany && qrCompany !== mobileState.companyId)
+    ) {
+      showToast('El video no está disponible para tu empresa.');
       return;
     }
 
@@ -227,7 +259,7 @@ async function resolveAndPlayQr(rawCode) {
     await openVideoInPlayer(data.video, data.qr?._id || null);
     showToast(`Cargando: ${data.video.titulo}`);
   } catch {
-    showToast('No se pudo resolver el código QR');
+    showToast('El video no está disponible.');
   }
 }
 
@@ -242,10 +274,10 @@ async function openVideoInPlayer(video, qrId) {
   mobileState.currentVideo = video;
   switchView('player');
 
-  const mins = Math.floor((video.duracion || 180) / 60);
   const badgeEl = document.getElementById('playerAreaBadge');
   if (badgeEl) badgeEl.textContent = video.maquina_area || video.categoria || 'Capacitación';
-  document.getElementById('playerDuration').textContent = `${mins} min`;
+  const durationEl = document.getElementById('playerDuration');
+  if (durationEl) durationEl.textContent = '';
   document.getElementById('playerTitle').textContent = video.titulo || 'Video de capacitación';
   document.getElementById('playerDesc').textContent = video.descripcion || '';
 

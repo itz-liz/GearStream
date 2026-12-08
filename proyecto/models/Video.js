@@ -18,7 +18,6 @@ const videoSchema = new mongoose.Schema(
     drive_folder_url: { type: String, default: '' },
     categoria: { type: String, trim: true, default: 'Seguridad y Operación' },
     maquina_area: { type: String, required: true, trim: true },
-    duracion: { type: Number, required: true, min: 60, max: 360, default: 210 },
     pasos_clave: [{ type: String }],
     fecha_publicacion: {
       type: Date,

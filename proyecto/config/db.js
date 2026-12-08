@@ -1,4 +1,9 @@
+const path = require('path');
 const mongoose = require('mongoose');
+
+if (!process.env.MONGODB_URI) {
+  require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+}
 
 let isConnected = false;
 

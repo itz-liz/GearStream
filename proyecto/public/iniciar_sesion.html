@@ -305,12 +305,48 @@
       togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
     });
 
+    const MAX_CLIENT_ATTEMPTS = 4;
+    const CLIENT_LOCK_MS = 5 * 60 * 1000;
+    const LOGIN_ATTEMPT_KEY = 'gearstream_login_attempts';
+    const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
+    let isLoginSubmitting = false;
+
+    function readLoginAttempts() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOGIN_ATTEMPT_KEY) || '{}');
+        if (raw.lockedUntil && Date.now() >= raw.lockedUntil) {
+          localStorage.removeItem(LOGIN_ATTEMPT_KEY);
+          return { count: 0, lockedUntil: 0 };
+        }
+        return { count: Number(raw.count || 0), lockedUntil: Number(raw.lockedUntil || 0) };
+      } catch {
+        return { count: 0, lockedUntil: 0 };
+      }
+    }
+
+    function updateLockUI() {
+      const state = readLoginAttempts();
+      const locked = state.lockedUntil && Date.now() < state.lockedUntil;
+      if (loginSubmitBtn) loginSubmitBtn.disabled = Boolean(locked || isLoginSubmitting);
+      if (locked) {
+        const minsLeft = Math.max(1, Math.ceil((state.lockedUntil - Date.now()) / 60000));
+        loginStatus.textContent = `Límite de ${MAX_CLIENT_ATTEMPTS} intentos alcanzado. Espera ${minsLeft} min para volver a intentar.`;
+      }
+      return locked;
+    }
+
+    updateLockUI();
+
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isLoginSubmitting || updateLockUI()) return;
       loginStatus.textContent = '';
 
       const correo = document.getElementById('loginEmail').value.trim();
       const contraseña = passwordInput.value;
+
+      isLoginSubmitting = true;
+      if (loginSubmitBtn) loginSubmitBtn.disabled = true;
 
       try {
         const res = await fetch('/api/auth/login', {
@@ -321,9 +357,30 @@
 
         const data = await res.json();
         if (!res.ok) {
-          loginStatus.textContent = data.error || 'Correo o contraseña incorrectos.';
+          if (res.status === 429 || data.locked) {
+            const lockDuration = (Number(data.retry_after_seconds) || 300) * 1000;
+            localStorage.setItem(
+              LOGIN_ATTEMPT_KEY,
+              JSON.stringify({ count: MAX_CLIENT_ATTEMPTS, lockedUntil: Date.now() + lockDuration })
+            );
+            updateLockUI();
+          } else if (res.status === 401) {
+            const current = readLoginAttempts();
+            const nextCount = current.count + 1;
+            const lockedUntil = nextCount >= MAX_CLIENT_ATTEMPTS ? Date.now() + CLIENT_LOCK_MS : 0;
+            localStorage.setItem(LOGIN_ATTEMPT_KEY, JSON.stringify({ count: nextCount, lockedUntil }));
+            if (lockedUntil) {
+              updateLockUI();
+            } else {
+              loginStatus.textContent = data.error || `Correo o contraseña incorrectos. Te quedan ${MAX_CLIENT_ATTEMPTS - nextCount} intento(s).`;
+            }
+          } else {
+            loginStatus.textContent = data.error || 'Correo o contraseña incorrectos.';
+          }
           return;
         }
+
+        localStorage.removeItem(LOGIN_ATTEMPT_KEY);
 
         if (data.debe_cambiar_password) {
           pendingUser = data.usuario;
@@ -336,6 +393,11 @@
         redirectAuthenticatedUser(data.usuario);
       } catch (err) {
         loginStatus.textContent = 'No se pudo validar el acceso en este momento.';
+      } finally {
+        isLoginSubmitting = false;
+        if (!updateLockUI() && loginSubmitBtn) {
+          loginSubmitBtn.disabled = false;
+        }
       }
     });
 

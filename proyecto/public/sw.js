@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atlas-microlearning-v16';
+const CACHE_NAME = 'atlas-microlearning-v19';
 const ASSETS = [
   '/pwa.html',
   '/js/session.js',

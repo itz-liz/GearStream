@@ -317,7 +317,6 @@ function renderVideos() {
     .slice(0, 4)
     .map((v) => {
       const isEnabled = v.estado !== false;
-      const mins = Math.floor((v.duracion || 180) / 60);
       const info = parseDriveVideo(v.drive_url || v.url_video);
       const thumbImg = info.thumbUrl
         ? `<img src="${info.thumbUrl}" alt="${v.titulo}" class="video-preview-thumb" onerror="this.style.display='none'" />`
@@ -335,7 +334,6 @@ function renderVideos() {
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; margin-top:8px;">
             <span class="badge ${isEnabled ? 'badge-blue' : 'badge-muted'}">${isEnabled ? 'Habilitado' : 'Deshabilitado'}</span>
-            <span class="mono" style="font-size:11px; color:var(--text-sub);">${mins}m</span>
           </div>
           <div style="font-weight:700; font-size:13.5px; color:var(--navy);">${v.titulo}</div>
           <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">${v.maquina_area || ''}</div>
@@ -541,7 +539,6 @@ document.getElementById('uploadDriveVideoForm').addEventListener('submit', async
       drive_folder_url: f.drive_folder_url.value,
       maquina_area: f.maquina_area.value,
       categoria: f.categoria.value,
-      duracion_segundos: Number(f.duracion_segundos.value) || 210,
       descripcion: f.descripcion.value,
       pasos_clave: f.pasos_clave.value,
     }),

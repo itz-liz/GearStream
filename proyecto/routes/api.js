@@ -144,12 +144,54 @@ function generateTempPassword() {
 // ==========================================
 // AUTENTICACIÓN Y CAMBIO OBLIGATORIO DE CONTRASEÑA
 // ==========================================
+const MAX_LOGIN_ATTEMPTS = 4;
+const LOGIN_LOCK_MS = 5 * 60 * 1000; // 5 minutos de bloqueo tras 4 intentos fallidos
+const loginAttemptsStore = new Map();
+
+function getLoginAttemptKey(req, correo) {
+  const forwarded = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const ip = forwarded || req.ip || req.socket?.remoteAddress || 'unknown';
+  return `${ip}:${correo || 'anon'}`;
+}
+
+function getActiveLoginLock(key) {
+  const entry = loginAttemptsStore.get(key);
+  if (!entry) return null;
+  if (entry.lockedUntil && Date.now() >= entry.lockedUntil) {
+    loginAttemptsStore.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+function registerFailedLogin(key) {
+  const current = getActiveLoginLock(key) || { count: 0, lockedUntil: 0 };
+  current.count += 1;
+  if (current.count >= MAX_LOGIN_ATTEMPTS) {
+    current.lockedUntil = Date.now() + LOGIN_LOCK_MS;
+  }
+  loginAttemptsStore.set(key, current);
+  return current;
+}
+
 router.post('/auth/login', async (req, res) => {
   try {
     const correo = (req.body.correo || '').trim().toLowerCase();
     const password = (req.body.contraseña || req.body.password || '').trim();
     if (!correo || !password) {
       return res.status(400).json({ error: 'Ingresa tu correo y contraseña' });
+    }
+
+    const attemptKey = getLoginAttemptKey(req, correo);
+    const activeEntry = getActiveLoginLock(attemptKey);
+    if (activeEntry && activeEntry.lockedUntil && Date.now() < activeEntry.lockedUntil) {
+      const retryAfterSeconds = Math.ceil((activeEntry.lockedUntil - Date.now()) / 1000);
+      return res.status(429).json({
+        error: `Límite de ${MAX_LOGIN_ATTEMPTS} intentos alcanzado. Espera ${Math.ceil(retryAfterSeconds / 60)} min para volver a intentar.`,
+        locked: true,
+        remaining_attempts: 0,
+        retry_after_seconds: retryAfterSeconds,
+      });
     }
 
     let user = null;
@@ -159,14 +201,25 @@ router.post('/auth/login', async (req, res) => {
       user = demoStore.usuarios.find((u) => u.correo.toLowerCase() === correo) || null;
     }
 
-    if (!user) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+    if (!user || (user.contraseña && user.contraseña !== password)) {
+      const updated = registerFailedLogin(attemptKey);
+      const remaining = Math.max(0, MAX_LOGIN_ATTEMPTS - updated.count);
+      if (remaining === 0) {
+        const retryAfterSeconds = Math.ceil(LOGIN_LOCK_MS / 1000);
+        return res.status(429).json({
+          error: `Has alcanzado el límite de ${MAX_LOGIN_ATTEMPTS} intentos. Intenta nuevamente en 5 minutos.`,
+          locked: true,
+          remaining_attempts: 0,
+          retry_after_seconds: retryAfterSeconds,
+        });
+      }
+      return res.status(401).json({
+        error: `Correo o contraseña incorrectos. Te quedan ${remaining} intento(s).`,
+        remaining_attempts: remaining,
+      });
     }
 
-    // Si el usuario tiene contraseña guardada, debe coincidir exactamente
-    if (user.contraseña && user.contraseña !== password) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
-    }
+    loginAttemptsStore.delete(attemptKey);
 
     const safeUser = user.toObject ? user.toObject() : { ...user };
     delete safeUser.contraseña;
@@ -461,8 +514,6 @@ router.post('/videos', async (req, res) => {
       descripcion,
       categoria,
       maquina_area,
-      duracion_segundos,
-      duracion,
       url_video,
       drive_url,
       drive_folder_url,
@@ -478,7 +529,6 @@ router.post('/videos', async (req, res) => {
       });
     }
 
-    const finalDuration = Math.min(360, Math.max(60, Number(duracion || duracion_segundos) || 210));
     const pasos = Array.isArray(pasos_clave)
       ? pasos_clave
       : typeof pasos_clave === 'string' && pasos_clave.trim()
@@ -506,7 +556,6 @@ router.post('/videos', async (req, res) => {
         drive_folder_url: drive_folder_url || '',
         categoria: categoria || 'Capacitación Operativa',
         maquina_area,
-        duracion: finalDuration,
         pasos_clave: pasos,
         fecha_publicacion: new Date(),
         estado: true,
@@ -525,7 +574,6 @@ router.post('/videos', async (req, res) => {
       drive_folder_url: drive_folder_url || 'https://drive.google.com/drive/folders/1CapacitacionPlantaAtlas',
       categoria: categoria || 'Capacitación Operativa',
       maquina_area,
-      duracion: finalDuration,
       pasos_clave: pasos,
       fecha_publicacion: new Date().toISOString(),
       estado: true,
@@ -632,11 +680,17 @@ router.get('/codigos-qr', async (req, res) => {
 router.get('/codigos-qr/resolver/:codigo', async (req, res) => {
   try {
     const code = decodeURIComponent(req.params.codigo).trim().toUpperCase();
+    const requesterEmpresaId = String(req.query.empresa_id || req.headers['x-empresa-id'] || '').trim();
 
     if (getConnectionStatus()) {
       const qr = await CodigoQR.findOne({ codigo: code, estado: true }).populate('video_id');
-      if (!qr || !qr.video_id) {
-        return res.status(404).json({ error: 'Código QR no encontrado o video no disponible' });
+      if (!qr || !qr.video_id || qr.video_id.estado === false) {
+        return res.status(404).json({ error: 'El video no está disponible.' });
+      }
+      const qrCompany = String(qr.empresa_id || '');
+      const videoCompany = String(qr.video_id.empresa_id || '');
+      if (requesterEmpresaId && ((qrCompany && qrCompany !== requesterEmpresaId) || (videoCompany && videoCompany !== requesterEmpresaId))) {
+        return res.status(403).json({ error: 'El video no está disponible para tu empresa.' });
       }
       qr.escaneos_totales += 1;
       await qr.save();
@@ -644,10 +698,17 @@ router.get('/codigos-qr/resolver/:codigo', async (req, res) => {
     }
 
     const qr = demoStore.codigos_qr.find((q) => q.codigo.toUpperCase() === code && q.estado);
-    if (!qr) return res.status(404).json({ error: 'Código QR no encontrado' });
+    if (!qr) return res.status(404).json({ error: 'El video no está disponible.' });
 
     const video = demoStore.videos.find((v) => v._id === qr.video_id);
-    if (!video) return res.status(404).json({ error: 'Video asociado no encontrado' });
+    if (!video || video.estado === false) {
+      return res.status(404).json({ error: 'El video no está disponible.' });
+    }
+    const qrCompany = String(qr.empresa_id || '');
+    const videoCompany = String(video.empresa_id || '');
+    if (requesterEmpresaId && ((qrCompany && qrCompany !== requesterEmpresaId) || (videoCompany && videoCompany !== requesterEmpresaId))) {
+      return res.status(403).json({ error: 'El video no está disponible para tu empresa.' });
+    }
 
     qr.escaneos_totales += 1;
     res.json({ qr, video });
@@ -791,7 +852,7 @@ router.get('/historial', async (req, res) => {
       const filter = usuario_id ? { usuario_id } : {};
       const historial = await HistorialVideoVisto.find(filter)
         .populate('usuario_id', 'nombre puesto area rol')
-        .populate('video_id', 'titulo categoria maquina_area duracion')
+        .populate('video_id', 'titulo categoria maquina_area')
         .populate('codigo_qr_id', 'codigo ubicacion_maquina')
         .sort({ fecha_inicio: -1 });
       return res.json(historial);
